@@ -96,7 +96,6 @@ export default function PdoExplorerPage() {
   const [mapSelectedPdoIds, setMapSelectedPdoIds] = useState<string[]>([]);
   const {
     pdoData,
-    pdoPointsData,
     isLoadingData,
     loadError,
     pdoOptions,
@@ -673,14 +672,13 @@ export default function PdoExplorerPage() {
             ),
           );
         }}
-        interactiveLayerIds={["pdo-area", "pdo-pins"]}
+        interactiveLayerIds={["pdo-area"]}
         cursor={hoverInfo ? "pointer" : "grab"}
         onClick={handleMapClick}
         onMouseMove={onHover}
         onMouseLeave={clearHover}
       >
         <PdoLayers
-          points={pdoPointsData}
           areas={areas}
           visibleIds={visiblePdoIds}
           selectedId={selectedPdoId}
