@@ -26,7 +26,7 @@ export function EcosystemChart({
       indicator,
       sample,
       label: sample
-        ? sampleStatus(sample)
+        ? sampleStatus(sample, 0)
         : loading
           ? "Loading…"
           : "Unavailable",
@@ -138,7 +138,7 @@ export function EcosystemChart({
                       fill="#487d70"
                     >
                       <title>
-                        {indicator.name}: {formatReportValue(sample.value)}
+                        {indicator.name}: {formatReportValue(sample.value, 0)}
                       </title>
                     </rect>
                     <text x={right + 12} y={y + 16} className={styles.axisText}>

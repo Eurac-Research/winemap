@@ -36,11 +36,15 @@ export function baselineDifference(
     : null;
 }
 
-export const formatReportValue = (value: number) =>
-  new Intl.NumberFormat("en", { maximumFractionDigits: 1 }).format(value);
+export const formatReportValue = (value: number, maximumFractionDigits = 1) =>
+  new Intl.NumberFormat("en", { maximumFractionDigits }).format(value);
 
-export function sampleStatus(sample: LocationSample) {
-  if (sample.status === "ok") return formatReportValue(sample.value);
+export function sampleStatus(
+  sample: LocationSample,
+  maximumFractionDigits = 1,
+) {
+  if (sample.status === "ok")
+    return formatReportValue(sample.value, maximumFractionDigits);
   if (sample.status === "outside-coverage") return "Outside coverage";
   if (sample.status === "error") return "Unable to load";
   return "No data";

@@ -87,7 +87,7 @@ export function ReportContent({
                         <dd>
                           {sample?.status === "ok" ? (
                             <>
-                              {formatReportValue(sample.value)}{" "}
+                              {formatReportValue(sample.value, 0)}{" "}
                               <span>
                                 {indicator.map?.unit}
                                 {indicator.id === "aspect" ? " from north" : ""}
