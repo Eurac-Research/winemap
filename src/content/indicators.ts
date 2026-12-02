@@ -79,14 +79,14 @@ export type IndicatorContact = {
 };
 
 export type IndicatorMetadata = {
-  /** Human-readable to support partial dates and source notes. */
+  /** DD-MM-YYYY, or MM-YYYY when the day is unknown. */
   created?: string;
+  creationNote?: string;
   description: MetadataBlock[];
   rationale: MetadataBlock[];
   inputData: MetadataBlock[];
   calculationProcess: MetadataBlock[];
   unit?: string;
-  keywords: string[];
   spatial?: {
     resolution: string;
     representation: string;
@@ -268,7 +268,7 @@ export const Indicators: Indicator[] = [
     apps: ["environment-browser"],
     subtitle: "Average annual temperature.",
     metadata: {
-      created: "15 July 2025",
+      created: "15-07-2025",
       description: [
         {
           type: "paragraph",
@@ -298,12 +298,6 @@ export const Indicators: Indicator[] = [
         },
       ],
       unit: "°C",
-      keywords: [
-        "Viticulture",
-        "Phenology",
-        "Temperature",
-        "Thermal condition",
-      ],
       spatial: {
         resolution: "~1 km (30 arc-seconds)",
         representation: "Grid",
@@ -377,7 +371,6 @@ export const Indicators: Indicator[] = [
         },
       ],
       unit: "mm",
-      keywords: ["Viticulture", "phenology", "precipitation", "sum"],
       spatial: {
         resolution: "~1 km (30 arc-seconds)",
         representation: "Grid",
@@ -471,12 +464,6 @@ export const Indicators: Indicator[] = [
         },
       ],
       unit: "°C·days",
-      keywords: [
-        "Viticulture",
-        "phenology",
-        "thermal condition",
-        "vegetation period",
-      ],
       spatial: {
         resolution: "~1 km (30 arc-seconds)",
         representation: "Grid",
@@ -565,12 +552,6 @@ export const Indicators: Indicator[] = [
         },
       ],
       unit: "°C",
-      keywords: [
-        "Viticulture",
-        "phenology",
-        "temperature condition",
-        "minimum temperatures",
-      ],
       spatial: {
         resolution: "~1 km (30 arc-seconds)",
         representation: "Grid",
@@ -684,7 +665,6 @@ export const Indicators: Indicator[] = [
         },
       ],
       unit: "mm",
-      keywords: ["Viticulture", "temperature", "precipitation", "water stress"],
       spatial: {
         resolution: "~1 km (30 arc-seconds)",
         representation: "Grid",
@@ -754,7 +734,6 @@ export const Indicators: Indicator[] = [
       rationale: [],
       inputData: [],
       calculationProcess: [],
-      keywords: [],
       contacts: [],
       references: [],
     },
@@ -781,7 +760,6 @@ export const Indicators: Indicator[] = [
       rationale: [],
       inputData: [],
       calculationProcess: [],
-      keywords: [],
       contacts: [],
       references: [],
     },
@@ -808,7 +786,6 @@ export const Indicators: Indicator[] = [
       rationale: [],
       inputData: [],
       calculationProcess: [],
-      keywords: [],
       contacts: [],
       references: [],
     },
@@ -836,7 +813,6 @@ export const Indicators: Indicator[] = [
       rationale: [],
       inputData: [],
       calculationProcess: [],
-      keywords: [],
       contacts: [],
       references: [],
     },
@@ -859,7 +835,6 @@ export const Indicators: Indicator[] = [
       inputData: [],
       calculationProcess: [],
       unit: "m",
-      keywords: [],
       spatial: {
         resolution: "100 m",
         representation: "Grid",
@@ -901,7 +876,6 @@ export const Indicators: Indicator[] = [
       inputData: [],
       calculationProcess: [],
       unit: "deg",
-      keywords: [],
       spatial: {
         resolution: "100 m",
         representation: "Grid",
@@ -943,7 +917,6 @@ export const Indicators: Indicator[] = [
       inputData: [],
       calculationProcess: [],
       unit: "deg",
-      keywords: [],
       spatial: {
         resolution: "100 m",
         representation: "Grid",
@@ -986,7 +959,6 @@ export const Indicators: Indicator[] = [
       inputData: [],
       calculationProcess: [],
       unit: "kWh/m2",
-      keywords: [],
       spatial: {
         resolution: "100 m",
         representation: "Grid",
@@ -1040,9 +1012,9 @@ export const Indicators: Indicator[] = [
         },
       ],
       unit: "Dimensionless index (0–100)",
-      keywords: [],
-      created:
-        "11-2024 under AGATA Project (Accessible ecoloGicAl daTA for resilient Viticulture)",
+      created: "11-2024",
+      creationNote:
+        "AGATA Project (Accessible ecoloGicAl daTA for resilient Viticulture)",
       spatial: {
         resolution: "100 m",
         representation: "Grid",
@@ -1111,9 +1083,9 @@ export const Indicators: Indicator[] = [
         },
       ],
       unit: "Dimensionless index (0–100)",
-      keywords: [],
-      created:
-        "11-2024 under AGATA Project (Accessible ecoloGicAl daTA for resilient Viticulture)",
+      created: "11-2024",
+      creationNote:
+        "AGATA Project (Accessible ecoloGicAl daTA for resilient Viticulture)",
       spatial: {
         resolution: "100 m",
         representation: "Grid",
@@ -1172,9 +1144,9 @@ export const Indicators: Indicator[] = [
         },
       ],
       unit: "Dimensionless index (0–100)",
-      keywords: [],
-      created:
-        "11-2024 under AGATA Project (Accessible ecoloGicAl daTA for resilient Viticulture)",
+      created: "11-2024",
+      creationNote:
+        "AGATA Project (Accessible ecoloGicAl daTA for resilient Viticulture)",
       spatial: {
         resolution: "100 m",
         representation: "Grid",
@@ -1211,8 +1183,9 @@ export const Indicators: Indicator[] = [
     subtitle:
       "Relative potential for pollination service provision in agricultural areas.",
     metadata: {
-      created:
-        "11-2024 under AGATA Project (Accessible ecoloGicAl daTA for resilient Viticulture)",
+      created: "11-2024",
+      creationNote:
+        "AGATA Project (Accessible ecoloGicAl daTA for resilient Viticulture)",
       description: [
         {
           type: "paragraph",
@@ -1296,7 +1269,6 @@ export const Indicators: Indicator[] = [
         },
       ],
       unit: "Dimensionless index (0–100)",
-      keywords: ["Pollination", "floral resources", "activity rate"],
       spatial: {
         resolution: "100 m",
         representation: "Grid",
@@ -1357,8 +1329,9 @@ export const Indicators: Indicator[] = [
     subtitle:
       "Relative capacity of ecosystems to prevent soil loss from water and wind erosion.",
     metadata: {
-      created:
-        "09-2021 under LUIGI Project (Linking Urban and Inner-Alpine Green Infrastructure-Multifunctional Ecosystem Services for more liveable territories)",
+      created: "09-2021",
+      creationNote:
+        "LUIGI Project (Linking Urban and Inner-Alpine Green Infrastructure-Multifunctional Ecosystem Services for more liveable territories)",
       description: [
         {
           type: "paragraph",
@@ -1411,7 +1384,6 @@ export const Indicators: Indicator[] = [
         },
       ],
       unit: "Dimensionless index (0–100)",
-      keywords: ["Soil erosion control", "soil quality"],
       spatial: {
         resolution: "100 m",
         representation: "Grid",
@@ -1468,6 +1440,7 @@ export const Indicators: Indicator[] = [
     subtitle:
       "Relative potential to sustain natural pest control in agricultural areas.",
     metadata: {
+      creationNote: "RESPOnD",
       created: "18-06-2026",
       description: [
         {
@@ -1527,12 +1500,6 @@ export const Indicators: Indicator[] = [
         },
       ],
       unit: "Dimensionless index (0–100)",
-      keywords: [
-        "Agriculture",
-        "Pest Control",
-        "landscape complexity",
-        "habitat composition",
-      ],
       spatial: {
         resolution: "100 m",
         representation: "Grid",
@@ -1596,9 +1563,9 @@ export const Indicators: Indicator[] = [
         },
       ],
       unit: "Dimensionless index (0–100)",
-      keywords: [],
-      created:
-        "11-2024 under AGATA Project (Accessible ecoloGicAl daTA for resilient Viticulture)",
+      created: "11-2024",
+      creationNote:
+        "AGATA Project (Accessible ecoloGicAl daTA for resilient Viticulture)",
       spatial: {
         resolution: "100 m",
         representation: "Grid",
@@ -1652,9 +1619,9 @@ export const Indicators: Indicator[] = [
         },
       ],
       unit: "Dimensionless index (0–100)",
-      keywords: [],
-      created:
-        "11-2024 under AGATA Project (Accessible ecoloGicAl daTA for resilient Viticulture)",
+      created: "11-2024",
+      creationNote:
+        "AGATA Project (Accessible ecoloGicAl daTA for resilient Viticulture)",
       spatial: {
         resolution: "100 m",
         representation: "Grid",
@@ -1727,9 +1694,9 @@ export const Indicators: Indicator[] = [
         },
       ],
       unit: "Dimensionless index (0–100)",
-      keywords: [],
-      created:
-        "11-2024 under AGATA Project (Accessible ecoloGicAl daTA for resilient Viticulture)",
+      created: "11-2024",
+      creationNote:
+        "AGATA Project (Accessible ecoloGicAl daTA for resilient Viticulture)",
       spatial: {
         resolution: "100 m",
         representation: "Grid",
@@ -1777,6 +1744,7 @@ export const Indicators: Indicator[] = [
     apps: ["environment-browser"],
     subtitle: "",
     metadata: {
+      creationNote: "RESPOnD",
       created: "29-06-2026",
       description: [
         {
@@ -1835,13 +1803,6 @@ export const Indicators: Indicator[] = [
         },
       ],
       unit: "Dimensionless index (0–100)",
-      keywords: [
-        "Ecosystem services",
-        "Ecological connectivity",
-        "Ecological flows",
-        "Green infrastructure",
-        "Viticultural landscapes",
-      ],
       spatial: {
         resolution: "100 m",
         representation: "Grid",
@@ -1883,6 +1844,7 @@ export const Indicators: Indicator[] = [
     apps: ["environment-browser"],
     subtitle: "",
     metadata: {
+      creationNote: "RESPOnD",
       created: "16-07-2026",
       description: [
         {
@@ -1974,13 +1936,6 @@ export const Indicators: Indicator[] = [
         },
       ],
       unit: "Dimensionless index (0–100)",
-      keywords: [
-        "Water regulation",
-        "local water recharge",
-        "Viticulture",
-        "InVEST",
-        "SWY",
-      ],
       spatial: {
         resolution: "100 m",
         representation: "Grid",
@@ -2060,6 +2015,7 @@ export const Indicators: Indicator[] = [
     apps: ["environment-browser"],
     subtitle: "",
     metadata: {
+      creationNote: "RESPOnD",
       created: "01-04-2026",
       description: [
         {
@@ -2125,12 +2081,6 @@ export const Indicators: Indicator[] = [
         },
       ],
       unit: "Dimensionless index (0–100)",
-      keywords: [
-        "Viticulture",
-        "Landscape continuity",
-        "Temporal analysis",
-        "Heritage",
-      ],
       spatial: {
         resolution: "100 m",
         representation: "Grid",
@@ -2167,7 +2117,8 @@ export const Indicators: Indicator[] = [
     apps: ["environment-browser"],
     subtitle: "Water available for plant uptake in the upper metre of soil.",
     metadata: {
-      created: "16 July 2026",
+      creationNote: "RESPOnD",
+      created: "16-07-2026",
       description: [
         {
           type: "paragraph",
@@ -2276,13 +2227,6 @@ export const Indicators: Indicator[] = [
         },
       ],
       unit: "Dimensionless index (0–100)",
-      keywords: [
-        "Water availability",
-        "Plant uptake",
-        "Viticulture",
-        "Adaptation",
-        "Drought",
-      ],
       spatial: {
         resolution: "100 m",
         representation: "Grid",
@@ -2319,6 +2263,7 @@ export const Indicators: Indicator[] = [
     apps: ["environment-browser"],
     subtitle: "",
     metadata: {
+      creationNote: "RESPOnD",
       created: "21-08-2026",
       description: [
         {
@@ -2374,7 +2319,6 @@ export const Indicators: Indicator[] = [
         },
       ],
       unit: "Dimensionless index (0–100)",
-      keywords: ["Viticulture", "wine production", "grape production"],
       spatial: {
         resolution: "100 m",
         representation: "Grid",
@@ -2436,7 +2380,8 @@ export const Indicators: Indicator[] = [
     apps: ["environment-browser"],
     subtitle: "Distance to natural and near-natural landscapes.",
     metadata: {
-      created: "29 June 2026",
+      creationNote: "RESPOnD",
+      created: "29-06-2026",
       description: [
         {
           type: "paragraph",
@@ -2500,13 +2445,6 @@ export const Indicators: Indicator[] = [
         },
       ],
       unit: "Dimensionless index (0–100)",
-      keywords: [
-        "Ecosystem services",
-        "Distance to nature",
-        "Naturalness",
-        "Hemeroby",
-        "Viticultural landscapes",
-      ],
       spatial: {
         resolution: "100 m",
         representation: "Grid",
@@ -2548,6 +2486,7 @@ export const Indicators: Indicator[] = [
     apps: ["environment-browser"],
     subtitle: "",
     metadata: {
+      creationNote: "RESPOnD",
       created: "19-06-2026",
       description: [
         {
@@ -2594,14 +2533,6 @@ export const Indicators: Indicator[] = [
         },
       ],
       unit: "Dimensionless index (0–100)",
-      keywords: [
-        "Outdoor recreation",
-        "Viticulture",
-        "Path density",
-        "Tourism",
-        "Recreational accessibility",
-        "Alpine Space",
-      ],
       spatial: {
         resolution: "100 m",
         representation: "Grid",

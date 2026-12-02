@@ -181,14 +181,12 @@ export function IndicatorMetadataDetails({
   ].filter(([, value]) => value);
   const datasetFacts = [
     ["Date of creation", metadata.created],
+    ["Creation project", metadata.creationNote],
     ["Spatial representation", spatial?.representation],
     ["Reference system", spatial?.referenceSystem],
   ].filter(([, value]) => value);
   const hasDatasetDetails =
-    datasetFacts.length > 0 ||
-    spatial != null ||
-    metadata.keywords.length > 0 ||
-    metadata.contacts.length > 0;
+    datasetFacts.length > 0 || spatial != null || metadata.contacts.length > 0;
 
   return (
     <div className="space-y-6">
@@ -246,20 +244,6 @@ export function IndicatorMetadataDetails({
                     </div>
                   ))}
                 </dl>
-              )}
-              {metadata.keywords.length > 0 && (
-                <Section title="Keywords">
-                  <ul className="flex flex-wrap gap-2">
-                    {metadata.keywords.map((keyword) => (
-                      <li
-                        key={keyword}
-                        className="rounded-full border border-[color:var(--border)] px-3 py-1 text-xs app-text-color"
-                      >
-                        {keyword}
-                      </li>
-                    ))}
-                  </ul>
-                </Section>
               )}
               {metadata.contacts.length > 0 && (
                 <Section title="Contacts">
