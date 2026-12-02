@@ -560,27 +560,6 @@ export const Indicators: Indicator[] = [
     ],
     map: createMapConfig({ assetId: "landuse_diversity_sh" }),
   },
-  // {
-  //   id: "climatic-waterbalance",
-  //   name: "Climate water balance",
-  //   category: "ecosystem-conditions",
-  //   apps: ["environment-browser"],
-  //   subtitle:
-  //     "Water availability from precipitation after accounting for evapotranspiration.",
-  //   description: [
-  //     "The Climate Water Balance indicator represents the amount of water available from precipitation after accounting for evapotranspiration. Water availability is a key determinant of ecosystem productivity, vegetation health, and agricultural suitability, particularly under changing climatic conditions.",
-  //     "Regions with higher positive water balance are generally less exposed to drought stress and may require less artificial irrigation. Adequate water availability enhances ecosystem resilience and supports long-term sustainability of land use systems. The indicator is expressed on a 0–100 scale, where higher values indicate greater climatic water availability.",
-  //   ],
-  //   methodology: [
-  //     "The indicator is based on the Climate Moisture Index (CMI) derived from the CHELSA climate database. The CMI represents the difference between precipitation and potential evapotranspiration (mm). Average monthly CMI values for the period 1981–2010 were aggregated to calculate mean annual climate water balance. The resulting values were standardized to a 0–100 index scale, with higher values indicating greater water availability.",
-  //   ],
-  //   references: [
-  //     "Tscholl, S et al. (2024). Climate resilient winegrowing regions. Nature communications 15 (6254). doi.org/10.1038/s41467-024-50549-w",
-  //     "Karger, D. N., Schmatz, D. R., Dettling, G. & Zimmermann, N. E. High-resolution monthly precipitation and temperature time series from 2006 to 2100. Sci Data 7, 248 (2020).",
-  //     "Karger, D. N. et al. Climatologies at high resolution for the earth's land surface areas. Sci Data 4, 170122 (2017).",
-  //   ],
-  //   map: createMapConfig({ assetId: "climatic-waterbalance" }),
-  // },
   {
     id: "pollination",
     name: "Pollination",
@@ -714,6 +693,111 @@ export const Indicators: Indicator[] = [
       "Schirpke, U., Meisch, C., Marsoner, T. & Tappeiner, U. Revealing spatial and temporal patterns of outdoor recreation in the European Alps and their surroundings. Ecosystem Services 31, 336â€“350 (2018).",
     ],
     map: createMapConfig({ assetId: "landscape_aesthetics_index" }),
+  },
+  {
+    id: "habitat-provision",
+    name: "Habitat Provision",
+    category: "ecosystem-services",
+    apps: ["environment-browser"],
+    subtitle:
+      "",
+    description: [
+    ],
+    methodology: [
+    ],
+    references: [
+    ],
+    map: createMapConfig({ assetId: "habitat_provision" }),
+  },
+  {
+    id: "local-water-recharge",
+    name: "Local Water Recharge",
+    category: "ecosystem-services",
+    apps: ["environment-browser"],
+    subtitle:
+      "",
+    description: [
+    ],
+    methodology: [
+    ],
+    references: [
+    ],
+    map: createMapConfig({ assetId: "local_recharge" }),
+  },
+  {
+    id: "persistence-vineyards",
+    name: "Persistence of Vineyard Landscapes",
+    category: "ecosystem-services",
+    apps: ["environment-browser"],
+    subtitle:
+      "",
+    description: [
+    ],
+    methodology: [
+    ],
+    references: [
+    ],
+    map: createMapConfig({ assetId: "persistence_vineyard_landscape" }),
+  },
+  {
+    id: "soil-water",
+    name: "Plant available Soil Water",
+    category: "ecosystem-services",
+    apps: ["environment-browser"],
+    subtitle:
+      "",
+    description: [
+    ],
+    methodology: [
+    ],
+    references: [
+    ],
+    map: createMapConfig({ assetId: "plant_available_soil_water" }),
+  },
+  {
+    id: "wine-production-potential",
+    name: "Potential of Wine Production",
+    category: "ecosystem-services",
+    apps: ["environment-browser"],
+    subtitle:
+      "",
+    description: [
+    ],
+    methodology: [
+    ],
+    references: [
+    ],
+    map: createMapConfig({ assetId: "potential_of_wine_production" }),
+  },
+  {
+    id: "proximity-to-nature",
+    name: "Proximity to Nature",
+    category: "ecosystem-services",
+    apps: ["environment-browser"],
+    subtitle:
+      "",
+    description: [
+    ],
+    methodology: [
+    ],
+    references: [
+    ],
+    map: createMapConfig({ assetId: "proximity_to_nature" }),
+  },
+  {
+    id: "recreation-flow",
+    name: "Recreation Flow",
+    category: "ecosystem-services",
+    apps: ["environment-browser"],
+    subtitle:
+      "",
+    description: [
+    ],
+    methodology: [
+    ],
+    references: [
+    ],
+    map: createMapConfig({ assetId: "recreation_flow" }),
   },
 ];
 
