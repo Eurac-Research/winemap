@@ -247,35 +247,6 @@ export function IndicatorMetadataDetails({
                   ))}
                 </dl>
               )}
-              {spatial && (
-                <section className="space-y-3 rounded-lg border border-[color:var(--border)] p-4">
-                  <h3 className="text-sm font-semibold app-text-color">
-                    Extent
-                  </h3>
-                  <p className="text-xs app-muted">
-                    {spatial.referenceSystem} · Coordinates in{" "}
-                    {spatial.extent.unit}
-                  </p>
-                  <dl className="grid grid-cols-2 gap-4 text-sm">
-                    {(["north", "south", "west", "east"] as const).map(
-                      (direction) => (
-                        <div key={direction}>
-                          <dt className="capitalize app-muted">{direction}</dt>
-                          <dd className="mt-1 font-medium tabular-nums app-text-color">
-                            {spatial.extent[direction].toLocaleString("en-GB")}{" "}
-                            {spatial.extent.unit}
-                          </dd>
-                        </div>
-                      ),
-                    )}
-                  </dl>
-                  {spatial.extent.note && (
-                    <p className="text-xs leading-5 app-muted">
-                      {spatial.extent.note}
-                    </p>
-                  )}
-                </section>
-              )}
               {metadata.keywords.length > 0 && (
                 <Section title="Keywords">
                   <ul className="flex flex-wrap gap-2">

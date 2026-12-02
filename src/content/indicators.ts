@@ -92,15 +92,6 @@ export type IndicatorMetadata = {
     representation: string;
     scope: string;
     referenceSystem: string;
-    extent: {
-      north: number;
-      south: number;
-      west: number;
-      east: number;
-      unit: string;
-      /** Source discrepancy requiring confirmation. */
-      note?: string;
-    };
   };
   contacts: IndicatorContact[];
   references: { citation: MetadataInline; href?: string }[];
@@ -318,13 +309,6 @@ export const Indicators: Indicator[] = [
         representation: "Grid",
         scope: "Alpine Space Cooperation Area",
         referenceSystem: "EPSG:3035",
-        extent: {
-          north: 3079275,
-          south: 2209275,
-          west: 3802340,
-          east: 4910340,
-          unit: "m",
-        },
       },
       contacts: [
         {
@@ -399,13 +383,6 @@ export const Indicators: Indicator[] = [
         representation: "Grid",
         scope: "Alpine Space Cooperation Area",
         referenceSystem: "EPSG:3035",
-        extent: {
-          north: 3079275,
-          south: 2209275,
-          west: 3802340,
-          east: 4910340,
-          unit: "m",
-        },
       },
       contacts: [
         {
@@ -505,13 +482,6 @@ export const Indicators: Indicator[] = [
         representation: "Grid",
         scope: "Alpine Space Cooperation Area",
         referenceSystem: "EPSG:3035",
-        extent: {
-          north: 3079275,
-          south: 2209275,
-          west: 3802340,
-          east: 4910340,
-          unit: "m",
-        },
       },
       contacts: [
         {
@@ -606,13 +576,6 @@ export const Indicators: Indicator[] = [
         representation: "Grid",
         scope: "Alpine Space Cooperation Area",
         referenceSystem: "EPSG:3035",
-        extent: {
-          north: 3079275,
-          south: 2209275,
-          west: 3802340,
-          east: 4910340,
-          unit: "m",
-        },
       },
       contacts: [
         {
@@ -727,13 +690,6 @@ export const Indicators: Indicator[] = [
         representation: "Grid",
         scope: "Alpine Space Cooperation Area",
         referenceSystem: "EPSG:3035",
-        extent: {
-          north: 3079275,
-          south: 2209275,
-          west: 3802340,
-          east: 4910340,
-          unit: "m",
-        },
       },
       contacts: [
         {
@@ -904,7 +860,20 @@ export const Indicators: Indicator[] = [
       calculationProcess: [],
       unit: "m",
       keywords: [],
-      contacts: [],
+      spatial: {
+        resolution: "100 m",
+        representation: "Grid",
+        scope: "Alpine Space Cooperation Area",
+        referenceSystem: "EPSG:3035",
+      },
+      contacts: [
+        {
+          organisation: "Universität Bayreuth",
+          address: "Universitätsstraße 30, 95447 Bayreuth, Germany",
+          email: "ecological.services@uni-bayreuth.de",
+          phone: "+49 (0)921 / 55-2252",
+        },
+      ],
       references: [],
     },
     map: createMapConfig({
@@ -933,7 +902,20 @@ export const Indicators: Indicator[] = [
       calculationProcess: [],
       unit: "deg",
       keywords: [],
-      contacts: [],
+      spatial: {
+        resolution: "100 m",
+        representation: "Grid",
+        scope: "Alpine Space Cooperation Area",
+        referenceSystem: "EPSG:3035",
+      },
+      contacts: [
+        {
+          organisation: "Universität Bayreuth",
+          address: "Universitätsstraße 30, 95447 Bayreuth, Germany",
+          email: "ecological.services@uni-bayreuth.de",
+          phone: "+49 (0)921 / 55-2252",
+        },
+      ],
       references: [],
     },
     map: createMapConfig({
@@ -962,7 +944,20 @@ export const Indicators: Indicator[] = [
       calculationProcess: [],
       unit: "deg",
       keywords: [],
-      contacts: [],
+      spatial: {
+        resolution: "100 m",
+        representation: "Grid",
+        scope: "Alpine Space Cooperation Area",
+        referenceSystem: "EPSG:3035",
+      },
+      contacts: [
+        {
+          organisation: "Universität Bayreuth",
+          address: "Universitätsstraße 30, 95447 Bayreuth, Germany",
+          email: "ecological.services@uni-bayreuth.de",
+          phone: "+49 (0)921 / 55-2252",
+        },
+      ],
       references: [],
     },
     map: createMapConfig({
@@ -992,7 +987,20 @@ export const Indicators: Indicator[] = [
       calculationProcess: [],
       unit: "kWh/m2",
       keywords: [],
-      contacts: [],
+      spatial: {
+        resolution: "100 m",
+        representation: "Grid",
+        scope: "Alpine Space Cooperation Area",
+        referenceSystem: "EPSG:3035",
+      },
+      contacts: [
+        {
+          organisation: "Universität Bayreuth",
+          address: "Universitätsstraße 30, 95447 Bayreuth, Germany",
+          email: "ecological.services@uni-bayreuth.de",
+          phone: "+49 (0)921 / 55-2252",
+        },
+      ],
       references: [],
     },
     map: createMapConfig({
@@ -1033,7 +1041,21 @@ export const Indicators: Indicator[] = [
       ],
       unit: "Dimensionless index (0–100)",
       keywords: [],
-      contacts: [],
+      created:
+        "11-2024 under AGATA Project (Accessible ecoloGicAl daTA for resilient Viticulture)",
+      spatial: {
+        resolution: "100 m",
+        representation: "Grid",
+        scope: "Alpine Space Cooperation Area",
+        referenceSystem: "EPSG:3857",
+      },
+      contacts: [
+        {
+          organisation: "Eurac Research",
+          address: "Viale Druso 1, 39100 Bolzano, Italy",
+          email: "heidi.simion@eurac.edu",
+        },
+      ],
       references: [
         {
           citation:
@@ -1090,7 +1112,21 @@ export const Indicators: Indicator[] = [
       ],
       unit: "Dimensionless index (0–100)",
       keywords: [],
-      contacts: [],
+      created:
+        "11-2024 under AGATA Project (Accessible ecoloGicAl daTA for resilient Viticulture)",
+      spatial: {
+        resolution: "100 m",
+        representation: "Grid",
+        scope: "Alpine Space Cooperation Area",
+        referenceSystem: "EPSG:3857",
+      },
+      contacts: [
+        {
+          organisation: "Eurac Research",
+          address: "Viale Druso 1, 39100 Bolzano, Italy",
+          email: "heidi.simion@eurac.edu",
+        },
+      ],
       references: [
         {
           citation:
@@ -1137,7 +1173,21 @@ export const Indicators: Indicator[] = [
       ],
       unit: "Dimensionless index (0–100)",
       keywords: [],
-      contacts: [],
+      created:
+        "11-2024 under AGATA Project (Accessible ecoloGicAl daTA for resilient Viticulture)",
+      spatial: {
+        resolution: "100 m",
+        representation: "Grid",
+        scope: "Alpine Space Cooperation Area",
+        referenceSystem: "EPSG:3857",
+      },
+      contacts: [
+        {
+          organisation: "Eurac Research",
+          address: "Viale Druso 1, 39100 Bolzano, Italy",
+          email: "heidi.simion@eurac.edu",
+        },
+      ],
       references: [
         {
           citation:
@@ -1252,14 +1302,6 @@ export const Indicators: Indicator[] = [
         representation: "Grid",
         scope: "Alpine Space Cooperation Area",
         referenceSystem: "EPSG:3857",
-        extent: {
-          north: 6544800,
-          south: 5288100,
-          west: 344400000,
-          east: 1949100,
-          unit: "m",
-          note: "Coordinates reproduced from D.1.3.1. The reported western bound exceeds the eastern bound and needs confirmation.",
-        },
       },
       contacts: [
         {
@@ -1375,14 +1417,6 @@ export const Indicators: Indicator[] = [
         representation: "Grid",
         scope: "Alpine Space Cooperation Area",
         referenceSystem: "EPSG:3857",
-        extent: {
-          north: 6544800,
-          south: 5288100,
-          west: 344400000,
-          east: 1949100,
-          unit: "m",
-          note: "Coordinates reproduced from D.1.3.1. The reported western bound exceeds the eastern bound and needs confirmation.",
-        },
       },
       contacts: [
         {
@@ -1504,13 +1538,6 @@ export const Indicators: Indicator[] = [
         representation: "Grid",
         scope: "Alpine Space Cooperation Area",
         referenceSystem: "EPSG:3035",
-        extent: {
-          north: 3042475,
-          south: 2221575,
-          west: 3848440,
-          east: 4852840,
-          unit: "m",
-        },
       },
       contacts: [
         {
@@ -1570,7 +1597,21 @@ export const Indicators: Indicator[] = [
       ],
       unit: "Dimensionless index (0–100)",
       keywords: [],
-      contacts: [],
+      created:
+        "11-2024 under AGATA Project (Accessible ecoloGicAl daTA for resilient Viticulture)",
+      spatial: {
+        resolution: "100 m",
+        representation: "Grid",
+        scope: "Alpine Space Cooperation Area",
+        referenceSystem: "EPSG:3857",
+      },
+      contacts: [
+        {
+          organisation: "Eurac Research",
+          address: "Viale Druso 1, 39100 Bolzano, Italy",
+          email: "heidi.simion@eurac.edu",
+        },
+      ],
       references: [
         {
           citation:
@@ -1612,7 +1653,21 @@ export const Indicators: Indicator[] = [
       ],
       unit: "Dimensionless index (0–100)",
       keywords: [],
-      contacts: [],
+      created:
+        "11-2024 under AGATA Project (Accessible ecoloGicAl daTA for resilient Viticulture)",
+      spatial: {
+        resolution: "100 m",
+        representation: "Grid",
+        scope: "Alpine Space Cooperation Area",
+        referenceSystem: "EPSG:3857",
+      },
+      contacts: [
+        {
+          organisation: "Eurac Research",
+          address: "Viale Druso 1, 39100 Bolzano, Italy",
+          email: "heidi.simion@eurac.edu",
+        },
+      ],
       references: [
         {
           citation:
@@ -1673,7 +1728,21 @@ export const Indicators: Indicator[] = [
       ],
       unit: "Dimensionless index (0–100)",
       keywords: [],
-      contacts: [],
+      created:
+        "11-2024 under AGATA Project (Accessible ecoloGicAl daTA for resilient Viticulture)",
+      spatial: {
+        resolution: "100 m",
+        representation: "Grid",
+        scope: "Alpine Space Cooperation Area",
+        referenceSystem: "EPSG:3857",
+      },
+      contacts: [
+        {
+          organisation: "Eurac Research",
+          address: "Viale Druso 1, 39100 Bolzano, Italy",
+          email: "heidi.simion@eurac.edu",
+        },
+      ],
       references: [
         {
           citation:
@@ -1778,13 +1847,6 @@ export const Indicators: Indicator[] = [
         representation: "Grid",
         scope: "Alpine Space Cooperation Area",
         referenceSystem: "EPSG:3035",
-        extent: {
-          north: 3050345,
-          south: 2221245,
-          west: 3830240,
-          east: 4854640,
-          unit: "m",
-        },
       },
       contacts: [
         {
@@ -1924,13 +1986,6 @@ export const Indicators: Indicator[] = [
         representation: "Grid",
         scope: "Alpine Space Cooperation Area",
         referenceSystem: "EPSG:3035",
-        extent: {
-          north: 3050289,
-          south: 2221189,
-          west: 3830183,
-          east: 4854683,
-          unit: "m",
-        },
       },
       contacts: [
         {
@@ -2081,13 +2136,6 @@ export const Indicators: Indicator[] = [
         representation: "Grid",
         scope: "Alpine Space Cooperation Area",
         referenceSystem: "EPSG:3035",
-        extent: {
-          north: 2993675,
-          south: 2228275,
-          west: 3850440,
-          east: 4849640,
-          unit: "m",
-        },
       },
       contacts: [
         {
@@ -2240,13 +2288,6 @@ export const Indicators: Indicator[] = [
         representation: "Grid",
         scope: "Alpine Space Cooperation Area",
         referenceSystem: "EPSG:3035",
-        extent: {
-          north: 3141475,
-          south: 2130375,
-          west: 3754140,
-          east: 4927040,
-          unit: "m",
-        },
       },
       contacts: [
         {
@@ -2339,13 +2380,6 @@ export const Indicators: Indicator[] = [
         representation: "Grid",
         scope: "Alpine Space Cooperation Area",
         referenceSystem: "EPSG:3035",
-        extent: {
-          north: 2993675,
-          south: 2228275,
-          west: 3850440,
-          east: 4849640,
-          unit: "m",
-        },
       },
       contacts: [
         {
@@ -2478,13 +2512,6 @@ export const Indicators: Indicator[] = [
         representation: "Grid",
         scope: "Alpine Space Cooperation Area",
         referenceSystem: "EPSG:3035",
-        extent: {
-          north: 3079275,
-          south: 2209275,
-          west: 3802340,
-          east: 4910340,
-          unit: "m",
-        },
       },
       contacts: [
         {
@@ -2580,13 +2607,6 @@ export const Indicators: Indicator[] = [
         representation: "Grid",
         scope: "Alpine Space Cooperation Area",
         referenceSystem: "EPSG:3035",
-        extent: {
-          north: 3031075,
-          south: 2229875,
-          west: 3850340,
-          east: 4852840,
-          unit: "m",
-        },
       },
       contacts: [
         {
