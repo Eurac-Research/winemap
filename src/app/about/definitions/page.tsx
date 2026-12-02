@@ -1,4 +1,3 @@
-import type { ReactNode } from "react";
 import Link from "next/link";
 import {
   INDICATOR_CATEGORY_LABELS,
@@ -6,17 +5,8 @@ import {
   type AppId,
   type Indicator,
   type IndicatorCategory,
-  type IndicatorReferenceContent,
-  type RichTextContent,
-  type RichTextSegment,
 } from "@/content/indicators";
-import {
-  BookOpen,
-  ChevronDown,
-  ExternalLink,
-  Layers,
-  ListTree,
-} from "lucide-react";
+import { Layers } from "lucide-react";
 
 import { createPageMetadata } from "@/lib/seo";
 import { IndicatorMetadataDetails } from "@/components/IndicatorMetadata";
@@ -39,8 +29,6 @@ const APP_HREFS: Partial<Record<AppId, string>> = {
   "environment-browser": "/map-applications/environment-browser",
 };
 
-const URL_PATTERN = /(https?:\/\/[^\s]+)/g;
-
 export const metadata = createPageMetadata({
   title: "Indicator Definitions",
   description:
@@ -48,191 +36,7 @@ export const metadata = createPageMetadata({
   path: "/about/definitions",
 });
 
-function extractHref(text: string) {
-  const match = text.match(URL_PATTERN);
-  return match?.[0]?.replace(/[),.;]+$/, "");
-}
-
-function renderLinkedText(text: string) {
-  const parts = text.split(URL_PATTERN);
-
-  return parts.map((part, index) => {
-    if (part.match(URL_PATTERN)) {
-      const href = part.replace(/[),.;]+$/, "");
-      const suffix = part.slice(href.length);
-
-      return (
-        <span key={`${href}-${index}`}>
-          <a
-            href={href}
-            target="_blank"
-            rel="noreferrer"
-            className="underline underline-offset-4"
-          >
-            {href}
-          </a>
-          {suffix}
-        </span>
-      );
-    }
-
-    return <span key={`${part}-${index}`}>{part}</span>;
-  });
-}
-
-function renderSegment(segment: RichTextSegment, index: number) {
-  const className = [
-    segment.weight === "bold" ? "font-bold" : "",
-    segment.weight === "semibold" ? "font-semibold" : "",
-    segment.style === "italic" ? "italic" : "",
-  ]
-    .filter(Boolean)
-    .join(" ");
-
-  const content = segment.href ? (
-    <a
-      href={segment.href}
-      target="_blank"
-      rel="noreferrer"
-      className="underline underline-offset-4"
-    >
-      {segment.text}
-    </a>
-  ) : (
-    renderLinkedText(segment.text)
-  );
-
-  return (
-    <span key={`${segment.text}-${index}`} className={className || undefined}>
-      {content}
-    </span>
-  );
-}
-
-function renderRichText(content: RichTextContent) {
-  if (typeof content === "string") return renderLinkedText(content);
-  if (Array.isArray(content)) return content.map(renderSegment);
-  return renderSegment(content, 0);
-}
-
-function renderMethodology(methodology: RichTextContent[] | undefined) {
-  if (!methodology?.length) return null;
-
-  const nodes: ReactNode[] = [];
-  let bulletItems: ReactNode[] = [];
-
-  const flushBullets = () => {
-    if (!bulletItems.length) return;
-
-    nodes.push(
-      <ul
-        key={`methodology-list-${nodes.length}`}
-        className="mt-3 list-disc space-y-1 pl-5 app-text-color"
-      >
-        {bulletItems}
-      </ul>,
-    );
-    bulletItems = [];
-  };
-
-  methodology.forEach((entry, index) => {
-    if (typeof entry === "string") {
-      const trimmed = entry.trim();
-      if (!trimmed) {
-        flushBullets();
-        return;
-      }
-
-      if (trimmed.startsWith("- ")) {
-        bulletItems.push(
-          <li key={`methodology-bullet-${index}`}>
-            {renderLinkedText(trimmed.slice(2))}
-          </li>,
-        );
-        return;
-      }
-    }
-
-    flushBullets();
-    nodes.push(
-      <p key={`methodology-${index}`} className="mt-1 app-text-color">
-        {renderRichText(entry)}
-      </p>,
-    );
-  });
-
-  flushBullets();
-  return nodes;
-}
-
-function getReferenceLabel(reference: IndicatorReferenceContent) {
-  return typeof reference === "string" ? reference : reference.label;
-}
-
-function getReferenceHref(reference: IndicatorReferenceContent) {
-  return typeof reference === "string"
-    ? extractHref(reference)
-    : reference.href;
-}
-
-function renderReference(reference: IndicatorReferenceContent, index: number) {
-  const label = getReferenceLabel(reference);
-  const href = getReferenceHref(reference);
-
-  return (
-    <li key={`${label}-${index}`}>
-      {href ? (
-        <a
-          href={href}
-          target="_blank"
-          rel="noreferrer"
-          className="inline-flex items-baseline gap-1 underline underline-offset-4"
-        >
-          <span>{label}</span>
-          <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-        </a>
-      ) : (
-        renderLinkedText(label)
-      )}
-    </li>
-  );
-}
-
-function ExpandableIndicatorSection({
-  title,
-  icon,
-  children,
-}: {
-  title: string;
-  icon: ReactNode;
-  children: ReactNode;
-}) {
-  return (
-    <details className="group mt-6 rounded-lg border border-[color:var(--border)] bg-[color:var(--surface)]">
-      <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-4 py-3 [&::-webkit-details-marker]:hidden">
-        <span className="flex items-center gap-2 text-base font-semibold app-text-color">
-          {icon}
-          {title}
-        </span>
-        <ChevronDown
-          className="h-4 w-4 shrink-0 app-muted transition-transform group-open:rotate-180"
-          aria-hidden="true"
-        />
-      </summary>
-      <div className="border-t border-[color:var(--border)] px-4 pb-4 pt-2">
-        {children}
-      </div>
-    </details>
-  );
-}
-
 function IndicatorArticle({ indicator }: { indicator: Indicator }) {
-  const descriptions = (indicator.description ?? []).filter((paragraph) =>
-    paragraph.trim(),
-  );
-  const references = indicator.references?.filter((reference) =>
-    getReferenceLabel(reference).trim(),
-  );
   const apps = indicator.apps.filter(
     (app) => indicator.map || app !== "cartography",
   );
@@ -252,55 +56,11 @@ function IndicatorArticle({ indicator }: { indicator: Indicator }) {
             <p className="mt-2 max-w-3xl app-muted">{indicator.subtitle}</p>
           ) : null}
         </div>
-
-        {!indicator.metadata && indicator.map?.unit ? (
-          <div className="rounded border border-[color:var(--border)] px-3 py-2 app-caption">
-            Unit: {indicator.map.unit}
-          </div>
-        ) : null}
       </div>
 
-      {indicator.metadata && (
-        <div className="mt-6 max-w-3xl">
-          <IndicatorMetadataDetails metadata={indicator.metadata} />
-        </div>
-      )}
-
-      {descriptions.length ? (
-        <section className="mt-6">
-          <h3 className="flex items-center gap-2 text-base font-semibold app-text-color">
-            <BookOpen className="h-4 w-4" aria-hidden="true" />
-            Definition
-          </h3>
-          <div className="mt-1 space-y-3">
-            {descriptions.map((paragraph) => (
-              <p key={paragraph} className="app-text-color">
-                {renderLinkedText(paragraph)}
-              </p>
-            ))}
-          </div>
-        </section>
-      ) : null}
-
-      {indicator.methodology?.length ? (
-        <ExpandableIndicatorSection
-          title="Methodology"
-          icon={<ListTree className="h-4 w-4" aria-hidden="true" />}
-        >
-          {renderMethodology(indicator.methodology)}
-        </ExpandableIndicatorSection>
-      ) : null}
-
-      {references?.length ? (
-        <ExpandableIndicatorSection
-          title="References"
-          icon={<ExternalLink className="h-4 w-4" aria-hidden="true" />}
-        >
-          <ul className="mt-1 list-disc space-y-2 pl-5 app-text-color">
-            {references.map(renderReference)}
-          </ul>
-        </ExpandableIndicatorSection>
-      ) : null}
+      <div className="mt-6 max-w-3xl">
+        <IndicatorMetadataDetails metadata={indicator.metadata} />
+      </div>
 
       {apps.length ? (
         <section className="mt-6 border-t border-[color:var(--border)] pt-4">

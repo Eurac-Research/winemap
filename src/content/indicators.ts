@@ -44,24 +44,15 @@ export type IndicatorMapConfig = {
   layers: IndicatorMapLayer[];
 };
 
-export type RichTextSegment = {
+export type MetadataSegment = {
   text: string;
   href?: string;
   weight?: "normal" | "semibold" | "bold";
   style?: "normal" | "italic";
 };
 
-export type RichTextContent = string | RichTextSegment | RichTextSegment[];
-
-export type IndicatorReference = {
-  label: string;
-  href?: string;
-};
-
-export type IndicatorReferenceContent = string | IndicatorReference;
-
 /** Inline formatting shared by metadata paragraphs, lists, tables and equations. */
-export type MetadataInline = string | RichTextSegment[];
+export type MetadataInline = string | MetadataSegment[];
 
 export type MetadataBlock =
   | { type: "paragraph"; content: MetadataInline }
@@ -89,14 +80,14 @@ export type IndicatorContact = {
 
 export type IndicatorMetadata = {
   /** Human-readable to support partial dates and source notes. */
-  created: string;
+  created?: string;
   description: MetadataBlock[];
   rationale: MetadataBlock[];
   inputData: MetadataBlock[];
   calculationProcess: MetadataBlock[];
-  unit: string;
+  unit?: string;
   keywords: string[];
-  spatial: {
+  spatial?: {
     resolution: string;
     representation: string;
     scope: string;
@@ -107,6 +98,8 @@ export type IndicatorMetadata = {
       west: number;
       east: number;
       unit: string;
+      /** Source discrepancy requiring confirmation. */
+      note?: string;
     };
   };
   contacts: IndicatorContact[];
@@ -119,10 +112,7 @@ export type Indicator = {
   apps: AppId[];
   name: string;
   subtitle?: string;
-  metadata?: IndicatorMetadata;
-  description?: string[];
-  methodology?: RichTextContent[];
-  references?: IndicatorReferenceContent[];
+  metadata: IndicatorMetadata;
   map?: IndicatorMapConfig;
 };
 
@@ -372,15 +362,72 @@ export const Indicators: Indicator[] = [
     category: "climate",
     apps: ["environment-browser"],
     subtitle: "Annual precipitation sum.",
-    description: [
-      "Precipitation shows the average yearly total of rain and snowfall, with snow expressed as its equivalent amount of liquid water, in millimetres (mm). One millimetre equals one litre of water per square metre: a value of 600 mm means an average annual input of 600 litres per square metre.",
-      "Higher values mean more precipitation over the year, but timing matters. A place with wet winters can still have dry summers, while rain near harvest can increase disease pressure. Some water runs off or drains away before vines can use it.",
-    ],
-    methodology: [
-      "Annual precipitation totals are summarised over the selected 30-year period; the value is a yearly average, not the total for all 30 years. Future values depend on the selected emissions scenario.",
-      "The map uses a continuous scale, with no fixed wet or dry suitability classes. Annual totals do not show the length of dry spells or rainfall intensity. Use the Dryness Index alongside this map to consider seasonal water supply together with water demand.",
-    ],
-    references: [],
+    metadata: {
+      created: "15-07-2025",
+      description: [
+        {
+          type: "paragraph",
+          content:
+            "The precipitation sum index describes the total accumulation of rain and snow that is available within a specific viticultural region over an entire year.",
+        },
+      ],
+      rationale: [
+        {
+          type: "paragraph",
+          content:
+            "Precipitation sum is used to estimate the total water available in a region over an entire year.",
+        },
+      ],
+      inputData: [
+        {
+          type: "paragraph",
+          content:
+            "CHELSA high resolution monthly precipitation data is used (Karger et al., 2017, 2021).",
+        },
+      ],
+      calculationProcess: [
+        {
+          type: "paragraph",
+          content:
+            "The calculation process corresponds to the sum of precipitation data over the year.",
+        },
+      ],
+      unit: "mm",
+      keywords: ["Viticulture", "phenology", "precipitation", "sum"],
+      spatial: {
+        resolution: "~1 km (30 arc-seconds)",
+        representation: "Grid",
+        scope: "Alpine Space Cooperation Area",
+        referenceSystem: "EPSG:3035",
+        extent: {
+          north: 3079275,
+          south: 2209275,
+          west: 3802340,
+          east: 4910340,
+          unit: "m",
+        },
+      },
+      contacts: [
+        {
+          organisation: "Universität Bayreuth",
+          address: "Universitätsstraße 30, 95447 Bayreuth, Germany",
+          email: "ecological.services@uni-bayreuth.de",
+          phone: "+49 (0)921 / 55-2252",
+        },
+      ],
+      references: [
+        {
+          citation:
+            "Karger, D. N., Conrad, O., Böhner, J., Kawohl, T., Kreft, H., Soria-Auza, R. W., Zimmermann, N. E., Linder, H. P., & Kessler, M. (2017). Climatologies at high resolution for the earth’s land surface areas. Scientific Data 4, 170122.",
+          href: "https://doi.org/10.1038/sdata.2017.122",
+        },
+        {
+          citation:
+            "Karger, D. N., Conrad, O., Böhner, J., Kawohl, T., Kreft, H., Soria-Auza, R. W., Zimmermann, N. E., Linder, H. P., & Kessler, M. (2021). Climatologies at high resolution for the earth’s land surface areas. EnviDat.",
+          href: "https://doi.org/10.16904/envidat.228",
+        },
+      ],
+    },
     map: createMapConfig({
       assetId: "psum",
       unit: "mm",
@@ -396,36 +443,102 @@ export const Indicators: Indicator[] = [
     category: "climate",
     apps: ["environment-browser"],
     subtitle: "Thermal growing conditions and ripening suitability.",
-    description: [
-      "The Huglin Index (HI) describes the heat available for grape growth and ripening from April to September in the Northern Hemisphere. It combines average and maximum daily temperatures above a 10 °C reference with an adjustment for day length.",
-      "Higher values mean more accumulated warmth and generally more scope for later-ripening varieties. For example, 1700 falls in the map's Cool class, while 2300 is Warm temperate. More heat is not automatically better: it can also speed ripening and make it harder to retain acidity.",
-      "The classes describe broad climatic conditions, not guaranteed suitability or wine quality. Variety, water supply, soils and vineyard management also matter. The map summarises the selected climate period and scenario, so individual vintages can be cooler or warmer.",
-    ],
-    methodology: [
-      "Daily heat contributions are added from 1 April to 30 September, with a latitude-based day-length adjustment. The result is a seasonal heat sum, shown as GDD (degree-days) on this map, rather than a temperature in °C. Its calculation differs from the Winkler growing degree-day index.",
-      "Reading the map classes (each lower limit is included; each upper limit is excluded):",
-      "Below 1200 — Too cool: very limited heat for reliable ripening of most wine-grape varieties.",
-      "1200–1500 — Very cool: a short supply of heat, generally favouring very early-ripening varieties.",
-      "1500–1800 — Cool: more scope for early-ripening varieties; later varieties may struggle to ripen consistently.",
-      "1800–2100 — Temperate: moderate heat availability, allowing a broader range of ripening times.",
-      "2100–2400 — Warm temperate: greater heat availability, making later-ripening varieties more feasible.",
-      "2400–2700 — Warm: abundant heat; retaining acidity and avoiding excessively rapid ripening become more important.",
-      "2700–3000 — Very warm: very high heat availability, with greater challenges for varieties suited to cooler conditions.",
-      "3000 and above — Too hot: the map's highest heat class, signalling strong heat-related challenges. It is not an absolute limit beyond which vines cannot grow.",
-      "These are the classes used in Winemap. The extra splits at 1200 and 2700, and the label Too hot, extend the original six-class climatic classification. HI does not measure individual heatwaves or drought.",
-    ],
-    references: [
-      {
-        label:
-          "OIV (2012): Guidelines for vitiviniculture zoning — climate indices",
-        href: "https://www.oiv.int/node/3271",
+    metadata: {
+      created: "15-07-2025",
+      description: [
+        {
+          type: "paragraph",
+          content:
+            "The Huglin Index describes the thermal conditions by looking at daily temperatures during the vegetation period (Tonietto & Carbonneau, 2004).",
+        },
+      ],
+      rationale: [
+        {
+          type: "paragraph",
+          content:
+            "Thermal conditions during the vegetation period play a critical role for vine phenology. Changes in thermal conditions have significant impacts on the wine style that can be produced in a region as well as which varieties can be cultivated and where they can be grown.",
+        },
+      ],
+      inputData: [
+        {
+          type: "paragraph",
+          content:
+            "CHELSA high resolution monthly temperature data from 1981-2010 is used (Karger et al., 2017, 2021).",
+        },
+      ],
+      calculationProcess: [
+        {
+          type: "paragraph",
+          content:
+            "The Huglin Index sums temperature contributions over April–September, with a coefficient accounting for day length.",
+        },
+        {
+          type: "equation",
+          label: "Huglin Index",
+          expression:
+            "HI = ΣApril–September [((T − 10) + (Tmax − 10)) / 2] × d",
+          variables: [
+            {
+              symbol: "T",
+              meaning: "Mean air temperature (°C)",
+            },
+            {
+              symbol: "Tmax",
+              meaning: "Maximum air temperature (°C)",
+            },
+            {
+              symbol: "d",
+              meaning: "Day-length coefficient, from 1.02 to 1.06",
+            },
+          ],
+        },
+      ],
+      unit: "°C·days",
+      keywords: [
+        "Viticulture",
+        "phenology",
+        "thermal condition",
+        "vegetation period",
+      ],
+      spatial: {
+        resolution: "~1 km (30 arc-seconds)",
+        representation: "Grid",
+        scope: "Alpine Space Cooperation Area",
+        referenceSystem: "EPSG:3035",
+        extent: {
+          north: 3079275,
+          south: 2209275,
+          west: 3802340,
+          east: 4910340,
+          unit: "m",
+        },
       },
-      {
-        label:
-          "Tonietto & Carbonneau (2004): A multicriteria climatic classification system for grape-growing regions worldwide",
-        href: "https://doi.org/10.1016/j.agrformet.2003.06.001",
-      },
-    ],
+      contacts: [
+        {
+          organisation: "Universität Bayreuth",
+          address: "Universitätsstraße 30, 95447 Bayreuth, Germany",
+          email: "ecological.services@uni-bayreuth.de",
+          phone: "+49 (0)921 / 55-2252",
+        },
+      ],
+      references: [
+        {
+          citation:
+            "Karger, D. N., Conrad, O., Böhner, J., Kawohl, T., Kreft, H., Soria-Auza, R. W., Zimmermann, N. E., Linder, H. P., & Kessler, M. (2017). Climatologies at high resolution for the earth’s land surface areas. Scientific Data 4, 170122.",
+          href: "https://doi.org/10.1038/sdata.2017.122",
+        },
+        {
+          citation:
+            "Karger, D. N., Conrad, O., Böhner, J., Kawohl, T., Kreft, H., Soria-Auza, R. W., Zimmermann, N. E., Linder, H. P., & Kessler, M. (2021). Climatologies at high resolution for the earth’s land surface areas. EnviDat.",
+          href: "https://doi.org/10.16904/envidat.228",
+        },
+        {
+          citation:
+            "Tonietto, J., & Carbonneau, A. (2004). A Multicriteria Climatic Classification System for Grape-Growing Regions Worldwide. Agricultural and Forest Meteorology 124 (1–2), 81–97.",
+          href: "https://doi.org/10.1016/j.agrformet.2003.06.001",
+        },
+      ],
+    },
     map: createMapConfig({
       assetId: "huglin",
       unit: "GDD",
@@ -451,31 +564,82 @@ export const Indicators: Indicator[] = [
     category: "climate",
     apps: ["environment-browser"],
     subtitle: "Night-time temperature during ripening.",
-    description: [
-      "The Cool Night Index (CNI) describes how cool nights are around grape ripening. For the Northern Hemisphere, it is the average of daily minimum temperatures in September, expressed in °C. A value of 13 °C means the daily low averages 13 °C; some nights will be warmer and others colder.",
-      "Lower values mean cooler nights, which can help grapes retain acidity and support colour and aroma development. Higher values mean warmer nights. The effect depends on the variety and daytime conditions, so cooler does not always mean better wine.",
-    ],
-    methodology: [
-      "The standard index uses September in the Northern Hemisphere and March in the Southern Hemisphere as a common reference month. The map summarises these conditions for the selected climate period and scenario.",
-      "Reading the map classes (each lower limit is included; each upper limit is excluded):",
-      "Below 12 °C — Very cool: pronounced night-time cooling; sufficient daytime warmth is still needed for ripening.",
-      "12–14 °C — Cool: cool nights that can favour acidity retention and colour and aroma development.",
-      "14–18 °C — Temperate: milder nights, with less cooling during the ripening period.",
-      "18 °C and above — Warm: warm nights that can increase acid loss and limit colour development in some varieties.",
-      "This is neither the coldest night nor the difference between day and night temperatures. Grapes harvested before or after September may experience different ripening conditions from those represented by the index.",
-    ],
-    references: [
-      {
-        label:
-          "OIV (2012): Guidelines for vitiviniculture zoning — climate indices",
-        href: "https://www.oiv.int/node/3271",
+    metadata: {
+      created: "15-07-2025",
+      description: [
+        {
+          type: "paragraph",
+          content:
+            "The cool night index provides an estimate of temperature conditions during the grape ripening stage. The cool night index accounts for minimum temperatures during September (Tonietto & Carbonneau, 2004).",
+        },
+      ],
+      rationale: [
+        {
+          type: "paragraph",
+          content:
+            "Grape composition at harvest, wine style and quality are influenced by the minimum temperatures during grape ripening. For instance, if minimum air temperatures during night become too high, sugar consumption in berries increases which in turn affects the concentration of flavor compounds.",
+        },
+      ],
+      inputData: [
+        {
+          type: "paragraph",
+          content:
+            "CHELSA high resolution monthly temperature data from 1981-2010 is used (Karger et al., 2017, 2021).",
+        },
+      ],
+      calculationProcess: [
+        {
+          type: "paragraph",
+          content:
+            "The index corresponds to the average daily minimum temperature in September.",
+        },
+      ],
+      unit: "°C",
+      keywords: [
+        "Viticulture",
+        "phenology",
+        "temperature condition",
+        "minimum temperatures",
+      ],
+      spatial: {
+        resolution: "~1 km (30 arc-seconds)",
+        representation: "Grid",
+        scope: "Alpine Space Cooperation Area",
+        referenceSystem: "EPSG:3035",
+        extent: {
+          north: 3079275,
+          south: 2209275,
+          west: 3802340,
+          east: 4910340,
+          unit: "m",
+        },
       },
-      {
-        label:
-          "Tonietto & Carbonneau (2004): A multicriteria climatic classification system for grape-growing regions worldwide",
-        href: "https://doi.org/10.1016/j.agrformet.2003.06.001",
-      },
-    ],
+      contacts: [
+        {
+          organisation: "Universität Bayreuth",
+          address: "Universitätsstraße 30, 95447 Bayreuth, Germany",
+          email: "ecological.services@uni-bayreuth.de",
+          phone: "+49 (0)921 / 55-2252",
+        },
+      ],
+      references: [
+        {
+          citation:
+            "Karger, D. N., Conrad, O., Böhner, J., Kawohl, T., Kreft, H., Soria-Auza, R. W., Zimmermann, N. E., Linder, H. P., & Kessler, M. (2017). Climatologies at high resolution for the earth’s land surface areas. Scientific Data 4, 170122.",
+          href: "https://doi.org/10.1038/sdata.2017.122",
+        },
+        {
+          citation:
+            "Karger, D. N., Conrad, O., Böhner, J., Kawohl, T., Kreft, H., Soria-Auza, R. W., Zimmermann, N. E., Linder, H. P., & Kessler, M. (2021). Climatologies at high resolution for the earth’s land surface areas. EnviDat.",
+          href: "https://doi.org/10.16904/envidat.228",
+        },
+        {
+          citation:
+            "Tonietto, J., & Carbonneau, A. (2004). A Multicriteria Climatic Classification System for Grape-Growing Regions Worldwide. Agricultural and Forest Meteorology 124 (1–2), 81–97.",
+          href: "https://doi.org/10.1016/j.agrformet.2003.06.001",
+        },
+      ],
+    },
     map: createMapConfig({
       assetId: "cni",
       unit: "deg C",
@@ -497,32 +661,106 @@ export const Indicators: Indicator[] = [
     category: "climate",
     apps: ["environment-browser"],
     subtitle: "Soil water balance and drought pressure.",
-    description: [
-      "The Dryness Index (DI) estimates the balance between water supply and potential water use during the growing season. It combines an assumed starting soil water reserve with precipitation, then subtracts water potentially used by vines and lost through evaporation from the soil. Values are expressed in millimetres (mm).",
-      "Lower values mean drier conditions and greater potential water shortage. A negative value, such as −80 mm, means estimated water demand exceeds supply by 80 mm under the index's assumptions; it does not mean the soil contains a negative amount of water. Positive values indicate a remaining water balance.",
-      "DI helps compare drought pressure between regions and climate periods. It is not a measurement of soil moisture in a particular vineyard or an irrigation requirement: soil depth, rooting, rainfall timing and management affect the water vines actually receive.",
-    ],
-    methodology: [
-      "The standard method tracks the water balance from April to September in the Northern Hemisphere, starting with a useful soil water reserve of 200 mm. It accounts for rainfall, potential vine transpiration (water released through leaves) and soil evaporation. The end-of-season balance gives the index.",
-      "Reading the map classes (each lower limit is included; each upper limit is excluded):",
-      "Below −100 mm — Very dry: a large potential water deficit; water shortage can strongly constrain growth and ripening.",
-      "−100 to 50 mm — Moderately dry: conditions range from a water deficit to a small remaining balance. Some water stress is possible; its effects depend on timing and severity.",
-      "50–150 mm — Subhumid: a positive water balance, generally suggesting less seasonal drought pressure.",
-      "150 mm and above — Humid: a large remaining water balance. Water shortage is less likely under the model assumptions, but drainage and disease pressure may still matter.",
-      "The map represents the selected climate period and scenario, not the conditions in every year. Even a positive seasonal balance can hide a dry spell during a sensitive growth stage.",
-    ],
-    references: [
-      {
-        label:
-          "OIV (2012): Guidelines for vitiviniculture zoning — climate indices",
-        href: "https://www.oiv.int/node/3271",
+    metadata: {
+      created: "15-07-2025",
+      description: [
+        {
+          type: "paragraph",
+          content:
+            "The dryness index quantifies the soil water availability for vine development, by estimating soil water reserves, precipitation, and potential evapotranspiration (Tonietto & Carbonneau, 2004).",
+        },
+      ],
+      rationale: [
+        {
+          type: "paragraph",
+          content:
+            "Water is a critical factor for vine growth and berry ripening. For instance, a decrease in precipitation or an increase in temperature in areas with dry conditions (low dryness index) can put the vines under water stress. In contrast, areas with moist conditions (high dryness index) might experience positive consequences such as lower pathogen pressure from increased dryness.",
+        },
+      ],
+      inputData: [
+        {
+          type: "paragraph",
+          content:
+            "CHELSA high resolution monthly temperature and precipitation data from 1981-2010 is used (Karger et al., 2017, 2021).",
+        },
+      ],
+      calculationProcess: [
+        {
+          type: "paragraph",
+          content:
+            "The Dryness Index estimates the water balance from April to September. The PDF expresses the seasonal calculation using the following water-balance terms.",
+        },
+        {
+          type: "equation",
+          label: "Seasonal water balance",
+          expression: "DI = ΣApril–September (W₀ + P − Tv − Es)",
+          variables: [
+            {
+              symbol: "W₀",
+              meaning:
+                "Initial available soil water reserve in the first month; the preceding month's Dryness Index in subsequent months (mm)",
+            },
+            {
+              symbol: "P",
+              meaning: "Precipitation (mm)",
+            },
+            {
+              symbol: "Tv",
+              meaning: "Potential vineyard transpiration (mm)",
+            },
+            {
+              symbol: "Es",
+              meaning: "Direct evaporation from the soil (mm)",
+            },
+          ],
+        },
+        {
+          type: "paragraph",
+          content:
+            "Potential vineyard transpiration and direct soil evaporation are assessed using the Thornthwaite method.",
+        },
+      ],
+      unit: "mm",
+      keywords: ["Viticulture", "temperature", "precipitation", "water stress"],
+      spatial: {
+        resolution: "~1 km (30 arc-seconds)",
+        representation: "Grid",
+        scope: "Alpine Space Cooperation Area",
+        referenceSystem: "EPSG:3035",
+        extent: {
+          north: 3079275,
+          south: 2209275,
+          west: 3802340,
+          east: 4910340,
+          unit: "m",
+        },
       },
-      {
-        label:
-          "Tonietto & Carbonneau (2004): A multicriteria climatic classification system for grape-growing regions worldwide",
-        href: "https://doi.org/10.1016/j.agrformet.2003.06.001",
-      },
-    ],
+      contacts: [
+        {
+          organisation: "Universität Bayreuth",
+          address: "Universitätsstraße 30, 95447 Bayreuth, Germany",
+          email: "ecological.services@uni-bayreuth.de",
+          phone: "+49 (0)921 / 55-2252",
+        },
+      ],
+      references: [
+        {
+          citation:
+            "Karger, D. N., Conrad, O., Böhner, J., Kawohl, T., Kreft, H., Soria-Auza, R. W., Zimmermann, N. E., Linder, H. P., & Kessler, M. (2017). Climatologies at high resolution for the earth’s land surface areas. Scientific Data 4, 170122.",
+          href: "https://doi.org/10.1038/sdata.2017.122",
+        },
+        {
+          citation:
+            "Karger, D. N., Conrad, O., Böhner, J., Kawohl, T., Kreft, H., Soria-Auza, R. W., Zimmermann, N. E., Linder, H. P., & Kessler, M. (2021). Climatologies at high resolution for the earth’s land surface areas. EnviDat.",
+          href: "https://doi.org/10.16904/envidat.228",
+        },
+        {
+          citation:
+            "Tonietto, J., & Carbonneau, A. (2004). A Multicriteria Climatic Classification System for Grape-Growing Regions Worldwide. Agricultural and Forest Meteorology 124 (1–2), 81–97.",
+          href: "https://doi.org/10.1016/j.agrformet.2003.06.001",
+        },
+      ],
+    },
     map: createMapConfig({
       assetId: "di",
       unit: "mm",
@@ -544,12 +782,26 @@ export const Indicators: Indicator[] = [
     category: "vulnerability",
     apps: [],
     subtitle: "The amount of climate change a system experiences.",
-    description: [
-      "Exposure refers to the extent and type of significant climate changes or events that a system experiences. As such, it describes the expected changes in climatic conditions in a particular area. This can include various aspects of weather and climate, from long-term shifts in average temperatures and rainfall to the occurrence of specific weather events. The level of exposure an area faces depends both on wider global climate change patterns and its specific geographical location. It focuses on the general trends and magnitude of these climatic shifts.",
-      "For European wine regions, higher levels of climate exposure are frequently observed in Southern and Eastern European areas, particularly in mountainous terrains. This indicates that these regions are expected to experience more significant climatic changes. Conversely, regions influenced by strong oceanic climates or located at higher latitudes generally experience lower levels of exposure.",
-    ],
-    methodology: [],
-    references: [],
+    metadata: {
+      description: [
+        {
+          type: "paragraph",
+          content:
+            "Exposure refers to the extent and type of significant climate changes or events that a system experiences. As such, it describes the expected changes in climatic conditions in a particular area. This can include various aspects of weather and climate, from long-term shifts in average temperatures and rainfall to the occurrence of specific weather events. The level of exposure an area faces depends both on wider global climate change patterns and its specific geographical location. It focuses on the general trends and magnitude of these climatic shifts.",
+        },
+        {
+          type: "paragraph",
+          content:
+            "For European wine regions, higher levels of climate exposure are frequently observed in Southern and Eastern European areas, particularly in mountainous terrains. This indicates that these regions are expected to experience more significant climatic changes. Conversely, regions influenced by strong oceanic climates or located at higher latitudes generally experience lower levels of exposure.",
+        },
+      ],
+      rationale: [],
+      inputData: [],
+      calculationProcess: [],
+      keywords: [],
+      contacts: [],
+      references: [],
+    },
   },
   {
     id: "sensitivity-index",
@@ -557,12 +809,26 @@ export const Indicators: Indicator[] = [
     category: "vulnerability",
     apps: [],
     subtitle: "The degree to which a system is impacted by climate change.",
-    description: [
-      "Sensitivity is defined as the degree to which a system is influenced or affected by climate-related changes, whether positively or negatively. This impact can be direct, such as changes in the growth of certain plants due to temperature shifts, or indirect, like the damage caused by increased flooding. Not every part of a system will be affected in the same way by every climate stimulus. Essentially, it highlights how a system's unique characteristics determine its reaction to different climatic conditions.",
-      "Many Southern European wine regions often show higher sensitivity to climate changes. This is frequently linked to a limited range of grape varieties or existing warm conditions that are already close to the optimal growing limits of cultivated varieties. However, areas with lower sensitivity can also be found in Southern Europe and some higher latitude regions exhibit increased sensitivity.",
-    ],
-    methodology: [],
-    references: [],
+    metadata: {
+      description: [
+        {
+          type: "paragraph",
+          content:
+            "Sensitivity is defined as the degree to which a system is influenced or affected by climate-related changes, whether positively or negatively. This impact can be direct, such as changes in the growth of certain plants due to temperature shifts, or indirect, like the damage caused by increased flooding. Not every part of a system will be affected in the same way by every climate stimulus. Essentially, it highlights how a system's unique characteristics determine its reaction to different climatic conditions.",
+        },
+        {
+          type: "paragraph",
+          content:
+            "Many Southern European wine regions often show higher sensitivity to climate changes. This is frequently linked to a limited range of grape varieties or existing warm conditions that are already close to the optimal growing limits of cultivated varieties. However, areas with lower sensitivity can also be found in Southern Europe and some higher latitude regions exhibit increased sensitivity.",
+        },
+      ],
+      rationale: [],
+      inputData: [],
+      calculationProcess: [],
+      keywords: [],
+      contacts: [],
+      references: [],
+    },
   },
   {
     id: "adaptive-capacity-index",
@@ -570,12 +836,26 @@ export const Indicators: Indicator[] = [
     category: "vulnerability",
     apps: [],
     subtitle: "The ability of a system to adapt to climate change.",
-    description: [
-      "Adaptive capacity is the ability of a system to adjust to climate change, to reduce potential harm, take advantage of new opportunities, or manage the consequences. It shows a region's readiness and potential to successfully respond to a changing climate. This capacity is essential for developing and putting into practice effective strategies to deal with climate change. It may include a wide range of a region's resources and strengths, such as its financial stability, natural resources, physical infrastructure, social networks, and human knowledge and skills, all of which contribute to its ability to respond to climate impacts.",
-      "European wine regions with elevated adaptive capacity are typically found in mountainous regions, particularly in the central-southern European alpine areas. This suggests these regions have a greater potential and readiness to adjust to climate change. In contrast, parts of central Southern Europe and Eastern Europe tend to have lower adaptive capacity. Many regions at higher latitudes generally fall into a moderate adaptive capacity range.",
-    ],
-    methodology: [],
-    references: [],
+    metadata: {
+      description: [
+        {
+          type: "paragraph",
+          content:
+            "Adaptive capacity is the ability of a system to adjust to climate change, to reduce potential harm, take advantage of new opportunities, or manage the consequences. It shows a region's readiness and potential to successfully respond to a changing climate. This capacity is essential for developing and putting into practice effective strategies to deal with climate change. It may include a wide range of a region's resources and strengths, such as its financial stability, natural resources, physical infrastructure, social networks, and human knowledge and skills, all of which contribute to its ability to respond to climate impacts.",
+        },
+        {
+          type: "paragraph",
+          content:
+            "European wine regions with elevated adaptive capacity are typically found in mountainous regions, particularly in the central-southern European alpine areas. This suggests these regions have a greater potential and readiness to adjust to climate change. In contrast, parts of central Southern Europe and Eastern Europe tend to have lower adaptive capacity. Many regions at higher latitudes generally fall into a moderate adaptive capacity range.",
+        },
+      ],
+      rationale: [],
+      inputData: [],
+      calculationProcess: [],
+      keywords: [],
+      contacts: [],
+      references: [],
+    },
   },
   {
     id: "vulnerability",
@@ -584,12 +864,26 @@ export const Indicators: Indicator[] = [
     apps: [],
     subtitle:
       "The susceptibility of a system to the negative effects of climate change.",
-    description: [
-      "Vulnerability describes how susceptible a system, such as a community, an environment, or an economy, is to the negative effects of climate change, including extreme weather and changing climate patterns. It provides an overall understanding of the expected level of negative effects on a system due to external pressures. When assessing vulnerability, experts consider how much a system is exposed to climate changes, how sensitive it is to those changes, and its ability to adapt. Vulnerability thus brings together the concepts of exposure, sensitivity, and adaptive capacity.",
-      "Southern and Eastern European wine regions tend to show the highest vulnerability to climate change. This means these areas are considered most susceptible to negative climate impacts. Regions situated in cooler, higher latitude zones or certain mountainous areas often demonstrate lower to moderate levels of vulnerability.",
-    ],
-    methodology: [],
-    references: [],
+    metadata: {
+      description: [
+        {
+          type: "paragraph",
+          content:
+            "Vulnerability describes how susceptible a system, such as a community, an environment, or an economy, is to the negative effects of climate change, including extreme weather and changing climate patterns. It provides an overall understanding of the expected level of negative effects on a system due to external pressures. When assessing vulnerability, experts consider how much a system is exposed to climate changes, how sensitive it is to those changes, and its ability to adapt. Vulnerability thus brings together the concepts of exposure, sensitivity, and adaptive capacity.",
+        },
+        {
+          type: "paragraph",
+          content:
+            "Southern and Eastern European wine regions tend to show the highest vulnerability to climate change. This means these areas are considered most susceptible to negative climate impacts. Regions situated in cooler, higher latitude zones or certain mountainous areas often demonstrate lower to moderate levels of vulnerability.",
+        },
+      ],
+      rationale: [],
+      inputData: [],
+      calculationProcess: [],
+      keywords: [],
+      contacts: [],
+      references: [],
+    },
   },
   {
     id: "dem",
@@ -597,9 +891,22 @@ export const Indicators: Indicator[] = [
     category: "topography",
     apps: ["environment-browser"],
     subtitle: "Digital Elevation Model for Europe.",
-    description: [
-      "The Digital Elevation Model represents terrain elevation above sea level. It provides the topographic baseline used to derive terrain-related indicators such as slope, aspect, and potential solar radiation.",
-    ],
+    metadata: {
+      description: [
+        {
+          type: "paragraph",
+          content:
+            "The Digital Elevation Model represents terrain elevation above sea level. It provides the topographic baseline used to derive terrain-related indicators such as slope, aspect, and potential solar radiation.",
+        },
+      ],
+      rationale: [],
+      inputData: [],
+      calculationProcess: [],
+      unit: "m",
+      keywords: [],
+      contacts: [],
+      references: [],
+    },
     map: createMapConfig({
       assetId: "dem",
       unit: "m",
@@ -613,9 +920,22 @@ export const Indicators: Indicator[] = [
     category: "topography",
     apps: ["environment-browser"],
     subtitle: "Aspect derived from the Digital Elevation Model.",
-    description: [
-      "Aspect describes the compass direction that a terrain surface faces. In viticulture it is relevant because slope orientation influences incoming solar radiation, microclimate, evapotranspiration, and ripening conditions.",
-    ],
+    metadata: {
+      description: [
+        {
+          type: "paragraph",
+          content:
+            "Aspect describes the compass direction that a terrain surface faces. In viticulture it is relevant because slope orientation influences incoming solar radiation, microclimate, evapotranspiration, and ripening conditions.",
+        },
+      ],
+      rationale: [],
+      inputData: [],
+      calculationProcess: [],
+      unit: "deg",
+      keywords: [],
+      contacts: [],
+      references: [],
+    },
     map: createMapConfig({
       assetId: "aspect",
       unit: "deg",
@@ -629,9 +949,22 @@ export const Indicators: Indicator[] = [
     category: "topography",
     apps: ["environment-browser"],
     subtitle: "Slope derived from the Digital Elevation Model.",
-    description: [
-      "Slope measures the steepness of terrain. It affects mechanization, erosion risk, drainage, solar exposure, and the practical management conditions of vineyard landscapes.",
-    ],
+    metadata: {
+      description: [
+        {
+          type: "paragraph",
+          content:
+            "Slope measures the steepness of terrain. It affects mechanization, erosion risk, drainage, solar exposure, and the practical management conditions of vineyard landscapes.",
+        },
+      ],
+      rationale: [],
+      inputData: [],
+      calculationProcess: [],
+      unit: "deg",
+      keywords: [],
+      contacts: [],
+      references: [],
+    },
     map: createMapConfig({
       assetId: "slope_degrees",
       unit: "deg",
@@ -646,9 +979,22 @@ export const Indicators: Indicator[] = [
     apps: ["environment-browser"],
     subtitle:
       "Potential Solar Radiation derived from the Digital Elevation Model.",
-    description: [
-      "Potential solar radiation estimates the amount of incoming solar energy that terrain can receive based on topography. It helps describe local growing conditions shaped by elevation, slope, and aspect.",
-    ],
+    metadata: {
+      description: [
+        {
+          type: "paragraph",
+          content:
+            "Potential solar radiation estimates the amount of incoming solar energy that terrain can receive based on topography. It helps describe local growing conditions shaped by elevation, slope, and aspect.",
+        },
+      ],
+      rationale: [],
+      inputData: [],
+      calculationProcess: [],
+      unit: "kWh/m2",
+      keywords: [],
+      contacts: [],
+      references: [],
+    },
     map: createMapConfig({
       assetId: "solar_radiation",
       unit: "kWh/m2",
@@ -663,19 +1009,54 @@ export const Indicators: Indicator[] = [
     apps: ["environment-browser"],
     subtitle:
       "Degree of naturalness based on land use intensity and ecological value.",
-    description: [
-      "The Naturalness indicator represents the degree to which landscapes are characterized by natural or semi-natural ecosystems as opposed to intensively used or artificial land uses. Natural and semi-natural areas play a fundamental role in maintaining biodiversity, ecological processes, and ecosystem resilience.",
-      "Landscapes with higher naturalness typically provide more stable habitats, support greater species diversity, and enhance regulating ecosystem services such as pest control, pollination, and climate regulation. In agricultural regions, nearby natural areas can increase ecological resilience and adaptive capacity. The indicator is expressed on a 0–100 scale, where higher values indicate landscapes with a higher degree of naturalness and ecological integrity.",
-    ],
-    methodology: [
-      "The indicator is derived from a land use/land cover classification reclassified according to a seven-level hemeroby (naturalness) scale ranging from artificial to natural ecosystems (RÃ¼disser et al., 2012). The original classification was reversed to ensure that higher values correspond to higher naturalness. The classification was further enhanced by integrating Natura 2000 areas and High Nature Value (HNV) farmland, each contributing an additional score. The resulting values were standardized to a 0–100 index and mapped at 100 m spatial resolution.",
-    ],
-    references: [
-      "RÃ¼disser, J., Tasser, E., & Tappeiner, U. (2012). Distance to natureâ€”a new biodiversity relevant environmental indicator set at the landscape level. Ecological Indicators, 15(1), 208-216 doi.org/10.1016/j.ecolind.2011.09.027",
-      "EU, Copernicus Land Monitoring Service. (2019). European Environment Agency (EEA)-dataset: CORINE land cover-2018, version 2020_20u1. https://land.copernicus.eu/pan-european/corine-land-cover",
-      "European Environment Agency (EEA)-dataset: High Nature Value (HNV) farmland 2012 (100 m) accounting version, Nov. 2017. European Environment Agency. Available at https://www.eea.europa.eu/en/datahub/datahubitem-view/1bd26e8f-8ea0-45e0-b6bf-9ed2baff5d28?activeAccordion=1070000 (Accessed 11/2024) (eea_r_3035_100_m_hnv-farm-2012-acc_p_2012_v01_r00)",
-      "European Environment Agency (EEA)-dataset: Natura 2000 (vector) - version 2017, Mar. 2018. European Environment Agency. Available at https://www.eea.europa.eu/en/datahub/datahubitem-view/6fc8ad2d-195d-40f4-bdec-576e7d1268e4?activeAccordion=1091667. (Accessed 11/2024) (eea_v_3035_100_k_natura2000_p_2022_v01_r00)",
-    ],
+    metadata: {
+      description: [
+        {
+          type: "paragraph",
+          content:
+            "The Naturalness indicator represents the degree to which landscapes are characterized by natural or semi-natural ecosystems as opposed to intensively used or artificial land uses. Natural and semi-natural areas play a fundamental role in maintaining biodiversity, ecological processes, and ecosystem resilience.",
+        },
+        {
+          type: "paragraph",
+          content:
+            "Landscapes with higher naturalness typically provide more stable habitats, support greater species diversity, and enhance regulating ecosystem services such as pest control, pollination, and climate regulation. In agricultural regions, nearby natural areas can increase ecological resilience and adaptive capacity. The indicator is expressed on a 0–100 scale, where higher values indicate landscapes with a higher degree of naturalness and ecological integrity.",
+        },
+      ],
+      rationale: [],
+      inputData: [],
+      calculationProcess: [
+        {
+          type: "paragraph",
+          content:
+            "The indicator is derived from a land use/land cover classification reclassified according to a seven-level hemeroby (naturalness) scale ranging from artificial to natural ecosystems (RÃ¼disser et al., 2012). The original classification was reversed to ensure that higher values correspond to higher naturalness. The classification was further enhanced by integrating Natura 2000 areas and High Nature Value (HNV) farmland, each contributing an additional score. The resulting values were standardized to a 0–100 index and mapped at 100 m spatial resolution.",
+        },
+      ],
+      unit: "Dimensionless index (0–100)",
+      keywords: [],
+      contacts: [],
+      references: [
+        {
+          citation:
+            "RÃ¼disser, J., Tasser, E., & Tappeiner, U. (2012). Distance to natureâ€”a new biodiversity relevant environmental indicator set at the landscape level. Ecological Indicators, 15(1), 208-216 doi.org/10.1016/j.ecolind.2011.09.027",
+          href: "https://doi.org/10.1016/j.ecolind.2011.09.027",
+        },
+        {
+          citation:
+            "EU, Copernicus Land Monitoring Service. (2019). European Environment Agency (EEA)-dataset: CORINE land cover-2018, version 2020_20u1. https://land.copernicus.eu/pan-european/corine-land-cover",
+          href: "https://land.copernicus.eu/pan-european/corine-land-cover",
+        },
+        {
+          citation:
+            "European Environment Agency (EEA)-dataset: High Nature Value (HNV) farmland 2012 (100 m) accounting version, Nov. 2017. European Environment Agency. Available at https://www.eea.europa.eu/en/datahub/datahubitem-view/1bd26e8f-8ea0-45e0-b6bf-9ed2baff5d28?activeAccordion=1070000 (Accessed 11/2024) (eea_r_3035_100_m_hnv-farm-2012-acc_p_2012_v01_r00)",
+          href: "https://www.eea.europa.eu/en/datahub/datahubitem-view/1bd26e8f-8ea0-45e0-b6bf-9ed2baff5d28?activeAccordion=1070000",
+        },
+        {
+          citation:
+            "European Environment Agency (EEA)-dataset: Natura 2000 (vector) - version 2017, Mar. 2018. European Environment Agency. Available at https://www.eea.europa.eu/en/datahub/datahubitem-view/6fc8ad2d-195d-40f4-bdec-576e7d1268e4?activeAccordion=1091667. (Accessed 11/2024) (eea_v_3035_100_k_natura2000_p_2022_v01_r00)",
+          href: "https://www.eea.europa.eu/en/datahub/datahubitem-view/6fc8ad2d-195d-40f4-bdec-576e7d1268e4?activeAccordion=1091667",
+        },
+      ],
+    },
     map: createMapConfig({ assetId: "naturalness_hemeroby" }),
   },
   {
@@ -685,17 +1066,44 @@ export const Indicators: Indicator[] = [
     apps: ["environment-browser"],
     subtitle:
       "Degree of landscape integrity based on proximity to natural and near-natural habitats.",
-    description: [
-      "The Land Use Integrity indicator reflects the structural and ecological integrity of landscapes based on their proximity to natural and near-natural habitats. The spatial arrangement of ecosystems and their connectivity strongly influence biodiversity, ecological processes, and the provision of ecosystem services.",
-      "Landscapes located closer to natural habitats tend to support higher species diversity, improved dispersal processes, and enhanced ecological resilience. Natural and semi-natural areas can function as refuges, stepping stones, and habitat corridors within otherwise intensively used landscapes. The indicator is expressed on a 0–100 scale, where higher values indicate higher land use integrity and closer proximity to natural habitats.",
-    ],
-    methodology: [
-      "The indicator is based on the distance-to-nature concept described by RÃ¼disser et al. (2012). It combines two components: (1) the degree of naturalness derived from land use classification and (2) the average distance to the nearest natural or near-natural habitat patch. Naturalness was classified using a seven-stage qualitative scale, and distances were calculated spatially for each raster cell. The combined index was transformed so that higher values represent higher landscape integrity (i.e., shorter distance to natural habitats). Results were standardized to a 0–100 scale and mapped at 100 m resolution.",
-    ],
-    references: [
-      "RÃ¼disser, J., Tasser, E., & Tappeiner, U. (2012). Distance to natureâ€”a new biodiversity relevant environmental indicator set at the landscape level. Ecological Indicators, 15(1), 208-216 doi.org/10.1016/j.ecolind.2011.09.027",
-      "EU, Copernicus Land Monitoring Service. (2019). European Environment Agency (EEA)-dataset: CORINE land cover-2018, version 2020_20u1. https://land.copernicus.eu/pan-european/corine-land-cover",
-    ],
+    metadata: {
+      description: [
+        {
+          type: "paragraph",
+          content:
+            "The Land Use Integrity indicator reflects the structural and ecological integrity of landscapes based on their proximity to natural and near-natural habitats. The spatial arrangement of ecosystems and their connectivity strongly influence biodiversity, ecological processes, and the provision of ecosystem services.",
+        },
+        {
+          type: "paragraph",
+          content:
+            "Landscapes located closer to natural habitats tend to support higher species diversity, improved dispersal processes, and enhanced ecological resilience. Natural and semi-natural areas can function as refuges, stepping stones, and habitat corridors within otherwise intensively used landscapes. The indicator is expressed on a 0–100 scale, where higher values indicate higher land use integrity and closer proximity to natural habitats.",
+        },
+      ],
+      rationale: [],
+      inputData: [],
+      calculationProcess: [
+        {
+          type: "paragraph",
+          content:
+            "The indicator is based on the distance-to-nature concept described by RÃ¼disser et al. (2012). It combines two components: (1) the degree of naturalness derived from land use classification and (2) the average distance to the nearest natural or near-natural habitat patch. Naturalness was classified using a seven-stage qualitative scale, and distances were calculated spatially for each raster cell. The combined index was transformed so that higher values represent higher landscape integrity (i.e., shorter distance to natural habitats). Results were standardized to a 0–100 scale and mapped at 100 m resolution.",
+        },
+      ],
+      unit: "Dimensionless index (0–100)",
+      keywords: [],
+      contacts: [],
+      references: [
+        {
+          citation:
+            "RÃ¼disser, J., Tasser, E., & Tappeiner, U. (2012). Distance to natureâ€”a new biodiversity relevant environmental indicator set at the landscape level. Ecological Indicators, 15(1), 208-216 doi.org/10.1016/j.ecolind.2011.09.027",
+          href: "https://doi.org/10.1016/j.ecolind.2011.09.027",
+        },
+        {
+          citation:
+            "EU, Copernicus Land Monitoring Service. (2019). European Environment Agency (EEA)-dataset: CORINE land cover-2018, version 2020_20u1. https://land.copernicus.eu/pan-european/corine-land-cover",
+          href: "https://land.copernicus.eu/pan-european/corine-land-cover",
+        },
+      ],
+    },
     map: createMapConfig({ assetId: "distancetonature" }),
   },
   {
@@ -705,17 +1113,44 @@ export const Indicators: Indicator[] = [
     apps: ["environment-browser"],
     subtitle:
       "Landscape heterogeneity based on the diversity and distribution of land cover types.",
-    description: [
-      "The Land Use Diversity indicator represents the heterogeneity of landscapes in terms of the variety and relative distribution of land use and land cover classes. Landscape heterogeneity is widely recognized as an important factor supporting biodiversity, ecological stability, and multifunctionality.",
-      "More diverse landscapes often provide a broader range of habitats and ecological niches, enhancing ecosystem functioning and resilience. Heterogeneous landscapes are also better able to support multiple ecosystem services simultaneously. The indicator is expressed on a 0–100 scale, where higher values indicate greater landscape complexity and diversity.",
-    ],
-    methodology: [
-      "Land use diversity was calculated at 100 m resolution using a diversity index that accounts for both richness (number of land use classes) and relative abundance (area coverage). Simpson-based diversity calculations were applied within a defined spatial unit (1 ha), using the proportion of each land use type relative to the total area. The resulting diversity values were standardized to a 0–100 index scale.",
-    ],
-    references: [
-      "Comer D., Greene, S. (2015). The development and application of a land use diversity index for Oklahoma City, OK. Applied Geography, 60, 46-57 doi.org/10.1016/j.apgeog.2015.02.015",
-      "EU, Copernicus Land Monitoring Service. (2019). European Environment Agency (EEA)-dataset: CORINE land cover-2018, version 2020_20u1. https://land.copernicus.eu/pan-european/corine-land-cover",
-    ],
+    metadata: {
+      description: [
+        {
+          type: "paragraph",
+          content:
+            "The Land Use Diversity indicator represents the heterogeneity of landscapes in terms of the variety and relative distribution of land use and land cover classes. Landscape heterogeneity is widely recognized as an important factor supporting biodiversity, ecological stability, and multifunctionality.",
+        },
+        {
+          type: "paragraph",
+          content:
+            "More diverse landscapes often provide a broader range of habitats and ecological niches, enhancing ecosystem functioning and resilience. Heterogeneous landscapes are also better able to support multiple ecosystem services simultaneously. The indicator is expressed on a 0–100 scale, where higher values indicate greater landscape complexity and diversity.",
+        },
+      ],
+      rationale: [],
+      inputData: [],
+      calculationProcess: [
+        {
+          type: "paragraph",
+          content:
+            "Land use diversity was calculated at 100 m resolution using a diversity index that accounts for both richness (number of land use classes) and relative abundance (area coverage). Simpson-based diversity calculations were applied within a defined spatial unit (1 ha), using the proportion of each land use type relative to the total area. The resulting diversity values were standardized to a 0–100 index scale.",
+        },
+      ],
+      unit: "Dimensionless index (0–100)",
+      keywords: [],
+      contacts: [],
+      references: [
+        {
+          citation:
+            "Comer D., Greene, S. (2015). The development and application of a land use diversity index for Oklahoma City, OK. Applied Geography, 60, 46-57 doi.org/10.1016/j.apgeog.2015.02.015",
+          href: "https://doi.org/10.1016/j.apgeog.2015.02.015",
+        },
+        {
+          citation:
+            "EU, Copernicus Land Monitoring Service. (2019). European Environment Agency (EEA)-dataset: CORINE land cover-2018, version 2020_20u1. https://land.copernicus.eu/pan-european/corine-land-cover",
+          href: "https://land.copernicus.eu/pan-european/corine-land-cover",
+        },
+      ],
+    },
     map: createMapConfig({ assetId: "landuse_diversity_sh" }),
   },
   {
@@ -725,21 +1160,151 @@ export const Indicators: Indicator[] = [
     apps: ["environment-browser"],
     subtitle:
       "Relative potential for pollination service provision in agricultural areas.",
-    description: [
-      "The Pollination indicator represents the relative potential of ecosystems to support insect-mediated crop pollination. Pollination by wild insects—particularly bees—is a crucial regulating ecosystem service with significant ecological and economic importance, as many agricultural crops depend on insect pollination to maintain stable yields and product quality.",
-      "Healthy ecosystems provide floral resources, nesting habitats, and suitable microclimatic conditions that sustain pollinator populations. Landscapes rich in semi-natural habitats generally support higher pollinator abundance and diversity, thereby increasing pollination potential in nearby agricultural areas. The indicator expresses the relative capacity of a landscape to sustain pollination services on a standardized 0–100 scale, where higher values indicate more favorable ecological conditions for supporting wild pollinator communities.",
-    ],
-    methodology: [
-      "The indicator focuses on wild bees as key pollinators and models pollination potential based on habitat suitability and landscape configuration. The assessment integrates habitat-specific availability of floral resources and nesting opportunities, climatic suitability derived from temperature and solar irradiance (represented through an annually averaged pollinator activity coefficient), and a distance-decay function reflecting decreasing pollination service delivery with increasing distance from natural and semi-natural habitats. The resulting spatial layers were combined and standardized to a 0–100 index, where higher values indicate greater potential to support pollination services.",
-    ],
-    references: [
-      "Zulian G, Maes J, Paracchini M. L. 2013 Linking Land Cover Data and Crop Yields for Mapping and Assessment of Pollination Services in Europe. Land 2013, 2, 472-492; doi:10.3390/land2030472",
-      "Vallecillo S, La Notte A, Polce C, Zulian G, Alexandris N, Ferrini S, Maes J. 2018. Ecosystem services accounting: Part I - Outdoor recreation and crop pollination, EUR 29024 EN; Publications Office of the European Union, Luxembourg, doi:10.2760/619793, JRC110321",
-      "Zulian G, Paracchini M, Maes J, Liquete Garcia M. ESTIMAP: Ecosystem services mapping at European scale. EUR 26474. Luxembourg (Luxembourg): Publications Office of the European Union; 2013. JRC87585 10.2788/64713",
-      "Marsoner, T., Simion, H., Giombini, V. et al. A detailed land use/land cover map for the European Alps macro region. Sci Data 10, 468 (2023). https://doi.org/10.1038/s41597-023-02344-3",
-      "Fick, S.E. and R.J. Hijmans, 2017. WorldClim 2: new 1km spatial resolution climate surfaces for global land areas. International Journal of Climatology, 37(12): 4302-4315",
-      "EU, Copernicus Land Monitoring Service. European Environment Agency (EEA) -Dataset: Riparian Zones status 2018 https://land.copernicus.eu/local/riparian-zones/riparian-zones-2018 (2021)",
-    ],
+    metadata: {
+      created:
+        "11-2024 under AGATA Project (Accessible ecoloGicAl daTA for resilient Viticulture)",
+      description: [
+        {
+          type: "paragraph",
+          content:
+            "The Pollination index describes the relative capacity of ecosystems to support insect pollination (Zulian et al. 2013).",
+        },
+      ],
+      rationale: [
+        {
+          type: "paragraph",
+          content:
+            "Different habitats offer varying floral resources and nesting opportunities for wild bees. Variation in temperature and solar irradiance influence bee activity. Moreover, the pollinators activity decreases by increasing the distance from natural and semi-natural areas.",
+        },
+      ],
+      inputData: [
+        {
+          type: "paragraph",
+          content: "The indicator is calculated using the following datasets:",
+        },
+        {
+          type: "list",
+          items: [
+            "The Land use/land cover map of the European Alps macro region (Marsoner et al., 2023).",
+            "Climate data at 1 km spatial resolution for global land areas (Fick & Hijmans, 2017).",
+            "Riparian Zones Status, 2018 (European Environment Agency, 2021).",
+          ],
+        },
+      ],
+      calculationProcess: [
+        {
+          type: "list",
+          ordered: true,
+          items: [
+            "Score land-use classes for floral suitability (FS) and nesting availability (NA) following Zulian et al. (2013). Assign forest cores a score of zero for both.",
+            "Integrate riparian areas, including a 30 m buffer around water bodies where the existing riparian layer is absent, and score them following Zulian et al. (2013). Assign artificial surfaces zero for both FS and NA following Vallecillo et al. (2018).",
+            "Apply focal statistics to floral suitability using a circular 300 m neighbourhood and the SUM operation to represent the foraging range of solitary bees.",
+            "Calculate relative pollinator abundance 1 as the average of potential foraging sites and nesting suitability.",
+          ],
+        },
+        {
+          type: "paragraph",
+          content:
+            "Calculate an activity index from solar irradiance and average minimum temperature for April–September.",
+        },
+        {
+          type: "equation",
+          label: "Pollinator activity",
+          expression: "A (%) = −39.3 + 4.01 × Tblackglobe",
+          variables: [
+            {
+              symbol: "Tblackglobe",
+              meaning:
+                "Temperature of a spherical model simulating an insect's body temperature, derived from ambient temperature and solar irradiance",
+            },
+          ],
+        },
+        {
+          type: "paragraph",
+          content:
+            "Multiply relative pollinator abundance 1 by the activity index to obtain relative pollinator abundance 2. Calculate Euclidean distance from natural and semi-natural areas and apply the distance-decay function of Vallecillo et al. (2018) and Ricketts et al. (2008), using visitation rates as the coefficient.",
+        },
+        {
+          type: "equation",
+          label: "Distance-adjusted pollinator abundance",
+          expression: "exp(ln(RPA₂) − 0.00104 × distance)",
+          variables: [
+            {
+              symbol: "RPA₂",
+              meaning: "Relative pollinator abundance 2",
+            },
+            {
+              symbol: "distance",
+              meaning: "Distance from natural and semi-natural areas",
+            },
+          ],
+        },
+        {
+          type: "paragraph",
+          content:
+            "The calculated values are rescaled to a dimensionless index from 0 to 100 for display in WINEMAP.",
+        },
+      ],
+      unit: "Dimensionless index (0–100)",
+      keywords: ["Pollination", "floral resources", "activity rate"],
+      spatial: {
+        resolution: "100 m",
+        representation: "Grid",
+        scope: "Alpine Space Cooperation Area",
+        referenceSystem: "EPSG:3857",
+        extent: {
+          north: 6544800,
+          south: 5288100,
+          west: 344400000,
+          east: 1949100,
+          unit: "m",
+          note: "Coordinates reproduced from D.1.3.1. The reported western bound exceeds the eastern bound and needs confirmation.",
+        },
+      },
+      contacts: [
+        {
+          organisation: "Eurac Research",
+          address: "Viale Druso 1, 39100 Bolzano, Italy",
+          email: "heidi.simion@eurac.edu",
+        },
+      ],
+      references: [
+        {
+          citation:
+            "European Environment Agency. (2021). Copernicus Land Monitoring Service: Riparian Zones status 2018",
+          href: "https://land.copernicus.eu/local/riparian-zones/riparian-zones-2018",
+        },
+        {
+          citation:
+            "Fick, S.E. & Hijmans, R.J. (2017). WorldClim 2: new 1 km spatial resolution climate surfaces for global land areas. International Journal of Climatology, 37(12): 4302-4315",
+        },
+        {
+          citation:
+            "Marsoner, T., Simion, H., Giombini, V., Egarter Vigl, L., & Candiago, S. (2023). A Detailed Land Use/Land Cover Map for the European Alps Macro Region. Scientific Data 10 (1), 468.",
+          href: "https://doi.org/10.1038/s41597-023-02344-3",
+        },
+        {
+          citation:
+            "Ricketts, T.H., Regetz, J., Steffan-Dewenter, I., Cunningham, S.A., Kremen, C., Bogdanski, A., Gemmill-Herren, B., Greenleaf, S.S., Klein, A.M., Mayfield, M.M., Morandin, L.A., Ochieng’, A. & Viana, B.F. (2008). Landscape effects on crop pollination services: are there general patterns?. Ecology Letters, 11(5), 499-515.",
+          href: "https://doi.org/10.1111/j.1461-0248.2008.01157.x",
+        },
+        {
+          citation:
+            "Vallecillo, S., La Notte, A., Polce, C., Zulian, G., Alexandris, N., Ferrini, S., & Maes, J. (2018). Ecosystem services accounting: Part I - Outdoor recreation and crop pollination (EUR 29024 EN; JRC110321). Publications Office of the European Union.",
+          href: "https://doi.org/10.2760/619793",
+        },
+        {
+          citation:
+            "Zulian, G., Maes, J., & Paracchini, M. L. (2013). Linking Land Cover Data and Crop Yields for Mapping and Assessment of Pollination Services in Europe. Land, 2(3), 472–492.",
+          href: "https://doi.org/10.3390/land2030472",
+        },
+        {
+          citation:
+            "Zulian, G., Paracchini, M., Maes, J., & Liquete Garcia, M. (2013). ESTIMAP: Ecosystem services mapping at European scale (EUR 26474; JRC87585). Publications Office of the European Union.",
+          href: "https://doi.org/10.2788/64713",
+        },
+      ],
+    },
     map: createMapConfig({ assetId: "relative_pollination_potential" }),
   },
   {
@@ -749,24 +1314,116 @@ export const Indicators: Indicator[] = [
     apps: ["environment-browser"],
     subtitle:
       "Relative capacity of ecosystems to prevent soil loss from water and wind erosion.",
-    description: [
-      "The Soil Erosion Control indicator represents the capacity of ecosystems to prevent soil loss caused by water and wind erosion. Soil erosion is a major environmental concern that affects soil fertility, agricultural productivity, water quality, and long-term landscape stability.",
-      "Vegetation cover plays a central role in stabilizing soils by intercepting rainfall, reducing surface runoff, improving soil structure, and protecting against wind exposure. Landscapes with well-established vegetation and favorable terrain characteristics generally provide stronger erosion control services. The indicator is expressed on a 0–100 scale, where higher values indicate greater capacity of ecosystems to protect soils from erosion.",
-    ],
-    methodology: [
-      "Soil erosion risk was estimated using the Revised Universal Soil Loss Equation (RUSLE). The model incorporates rainfall erosivity, soil erodibility, topographic factors (slope length and steepness), vegetation cover, and land management practices. Vegetation cover and erosion-control practice factors were represented using proxy values derived from land cover datasets. The resulting erosion control capacity was standardized to a 0–100 index, with higher values indicating stronger erosion mitigation potential.",
-    ],
-    references: [
-      "Fu, B., Liu, Y. LÃ¼, Y., He, C. Zeng, Y., Wu, B., (2011). Assessing the soil erosion control service of ecosystems change in the Loess Plateau of China. Ecological Complexity (8), Issue 4, 284-293. https://doi.org/10.1016/j.ecocom.2011.07.003.",
-      "Guerra, Carlos A., Maes, J. Geijzendorffer, I. Metzger, M.J. (2016). An assessment of soil erosion prevention by vegetation in Mediterranean Europe: Current trends of ecosystem service provision. Ecological Indicators (60), 213-222. https://doi.org/10.1016/j.ecolind.2015.06.043",
-      "Laaich, H. et al. (2016). Soil erodibility mapping using three approaches in the Tangiers province Ã¢â‚¬â€œNorthern Morocco. International Soil and Water Conservation Research (4), 159Ã¢â‚¬â€œ167.",
-      "Panagos, P. et al. (2015). Estimating the soil erosion cover-management factor at the European scale. Land Use Policy (48), 38Ã¢â‚¬â€œ50.",
-      "Marsoner, T., Simion, H., Giombini, V. et al. A detailed land use/land cover map for the European Alps macro region. Sci Data 10, 468 (2023). https://doi.org/10.1038/s41597-023-02344-3",
-      "Marchi, M., Castellanos-Acuna, D., Hamann, A., Wang, T., Ray, D. Menzel, A. 2020. ClimateEU, scale-free climate normals, historical time series, and future projections for Europe. Scientific Data 7: 428. doi: 10.1038/s41597-020-00763-0",
-      "Poggio, L., de Sousa, L. M., Batjes, N. H., Heuvelink, G. B. M., Kempen, B., Ribeiro, E., and Rossiter, D., 2021. SoilGrids 2.0: producing soil information for the globe with quantified spatial uncertainty. SOIL, 7, 217Ã¢â‚¬â€œ240. https://doi.org/10.5194/soil-7-217-2021",
-      "Fick, S.E. and R.J. Hijmans, 2017. WorldClim 2: new 1km spatial resolution climate surfaces for global land areas. International Journal of Climatology, 37(12): 4302-4315",
-      "European Environment Agency, 2016. EU-DEM v1.1. Copernicus Land Monitoring Service. https://sdi.eea.europa.eu/catalogue/srv/api/records/3473589f-0854-4601-919e-2e7dd172ff50",
-    ],
+    metadata: {
+      created:
+        "09-2021 under LUIGI Project (Linking Urban and Inner-Alpine Green Infrastructure-Multifunctional Ecosystem Services for more liveable territories)",
+      description: [
+        {
+          type: "paragraph",
+          content:
+            "The indicator describes the prevention of soil erosion in the Alpine Space Cooperation Area.",
+        },
+      ],
+      rationale: [
+        {
+          type: "paragraph",
+          content:
+            "Soil erosion is a widespread issue in natural and managed ecosystems, with several implications for environmental quality (soil deterioration) and social economy (decline in soil productivity). By protecting soil from wind and water processes, terrestrial ecosystems control soil erosion rates, therefore providing a fundamental ecosystem service that ensures human wellbeing.",
+        },
+      ],
+      inputData: [
+        {
+          type: "paragraph",
+          content:
+            "The indicator is calculated using the Revised Universal Soil Loss Equation (RUSLE). The input data comprise:",
+        },
+        {
+          type: "list",
+          items: [
+            "Land use and land cover information from Marsoner et al. (2023) maps for the European Alps macro region.",
+            "Topographical characteristics derived from the Digital Elevation Model (DEM) provided by the European Environment Agency (2016).",
+            "Climatic variables based on Marchi et al. (2020) and Fick & Hijmans (2017).",
+            "Soil properties taken from Poggio et al. (2021).",
+          ],
+        },
+      ],
+      calculationProcess: [
+        {
+          type: "paragraph",
+          content:
+            "Soil erosion rates were estimated using the RUSLE, based on rainfall erosivity, soil erodibility, topography, and soil retention determined by vegetation cover (Panagos et al., 2015). Proxy values were used for the vegetation cover and soil conservation practice factors. Indicator values were subsequently rescaled to a 0–100 range, where higher values indicate greater soil erosion control.",
+        },
+        {
+          type: "list",
+          items: [
+            "The rainfall erosivity factor (R) was calculated from monthly and annual precipitation data.",
+            "The soil erodibility factor (K) was derived from soil texture, organic matter content, soil structure, and permeability characteristics.",
+            "The topographic factor (LS) was computed from slope and flow accumulation rasters derived from the digital elevation model.",
+            "Proxy values reported by Panagos et al. (2015) were assigned to the vegetation cover (C) and soil conservation practice (P) factors.",
+          ],
+        },
+        {
+          type: "paragraph",
+          content:
+            "Finally, soil retention (ΔA) was calculated as the difference between potential soil loss without vegetation cover and management practices and estimated actual soil loss under existing land cover conditions.",
+        },
+      ],
+      unit: "Dimensionless index (0–100)",
+      keywords: ["Soil erosion control", "soil quality"],
+      spatial: {
+        resolution: "100 m",
+        representation: "Grid",
+        scope: "Alpine Space Cooperation Area",
+        referenceSystem: "EPSG:3857",
+        extent: {
+          north: 6544800,
+          south: 5288100,
+          west: 344400000,
+          east: 1949100,
+          unit: "m",
+          note: "Coordinates reproduced from D.1.3.1. The reported western bound exceeds the eastern bound and needs confirmation.",
+        },
+      },
+      contacts: [
+        {
+          organisation: "Eurac Research",
+          address: "Viale Druso 1, 39100 Bolzano, Italy",
+          email: "thomas.marsoner@eurac.edu",
+        },
+      ],
+      references: [
+        {
+          citation:
+            "European Environment Agency. (2016). EU-DEM v1.1. Copernicus Land Monitoring Service.",
+          href: "https://sdi.eea.europa.eu/catalogue/srv/api/records/3473589f-0854-4601-919e-2e7dd172ff50",
+        },
+        {
+          citation:
+            "Fick, S. E., & Hijmans, R. J. (2017). WorldClim 2: New 1-km spatial resolution climate surfaces for global land areas. International Journal of Climatology, 37(12), 4302–4315.",
+          href: "https://doi.org/10.1002/joc.5086",
+        },
+        {
+          citation:
+            "Marchi, M., Castellanos-Acuna, D., Hamann, A., Wang, T., Ray, D. & Menzel, A. (2020). ClimateEU, scale-free climate normals, historical time series, and future projections for Europe. Scientific Data 7, 428.",
+          href: "https://doi.org/10.1038/s41597-020-00763-0",
+        },
+        {
+          citation:
+            "Marsoner, T., Simion, H., Giombini, V., Egarter Vigl, L., & Candiago, S. (2023). A Detailed Land Use/Land Cover Map for the European Alps Macro Region. Scientific Data 10 (1), 468.",
+          href: "https://doi.org/10.1038/s41597-023-02344-3",
+        },
+        {
+          citation:
+            "Panagos, P., Borrelli, P., Meusburger, K., Alewell, C., Lugato, E., & Montanarella, L. (2015). Estimating the soil erosion cover-management factor at the European scale. Land Use Policy 48, 38–50.",
+          href: "https://doi.org/10.1016/j.landusepol.2015.05.021",
+        },
+        {
+          citation:
+            "Poggio, L., de Sousa, L. M., Batjes, N. H., Heuvelink, G. B. M., Kempen, B., Ribeiro, E., & Rossiter, D. (2021). SoilGrids 2.0: producing soil information for the globe with quantified spatial uncertainty. SOIL, 7, 217–240.",
+          href: "https://doi.org/10.5194/soil-7-217-2021",
+        },
+      ],
+    },
     map: createMapConfig({ assetId: "soil_erosion_prevention" }),
   },
   {
@@ -776,16 +1433,111 @@ export const Indicators: Indicator[] = [
     apps: ["environment-browser"],
     subtitle:
       "Relative potential to sustain natural pest control in agricultural areas.",
-    description: [
-      "The Pest Control indicator represents the relative potential of agricultural landscapes to sustain natural pest regulation by beneficial organisms. Natural pest control is an important regulating ecosystem service that supports sustainable agriculture by reducing reliance on chemical pesticides and enhancing agroecosystem resilience.",
-      "Semi-natural habitats such as hedgerows, woodlands, and grasslands provide refuge, breeding sites, and food resources for natural enemies of crop pests. Landscape heterogeneity and connectivity strongly influence the effectiveness of this service. The indicator reflects the capacity of landscapes to support biologically based pest regulation and is expressed on a 0–100 scale, where higher values indicate greater natural pest control potential.",
-    ],
-    methodology: [
-      "The indicator is based on a pan-European spatial model linking landscape structure to pest control potential. The model integrates the composition and abundance of semi-natural habitats, their spatial configuration, and distance from agricultural fields. Empirical field survey data quantifying habitat-specific contributions to natural enemy populations were incorporated. Agricultural areas within the study region were extracted and standardized to a 0–100 index scale.",
-    ],
-    references: [
-      "Rega, C. et al. (2018). A pan-European model of landscape potential to support natural pest control services. Ecological Indicators, 90: 653-664. doi.org/10.1016/j.ecolind.2018.03.075, https://publications.jrc.ec.europa.eu/repository/handle/JRC111488",
-    ],
+    metadata: {
+      created: "18-06-2026",
+      description: [
+        {
+          type: "paragraph",
+          content:
+            "The natural pest control index describes the potential of agricultural landscapes to support natural pest control through the surrounding semi-natural habitats. The index considers landscape elements within a 500 m flight radius based on Catarino et al. (2025). Higher values indicate greater potential for natural pest control as it supports natural enemy populations.",
+        },
+      ],
+      rationale: [
+        {
+          type: "paragraph",
+          content:
+            "Natural pest control is a regulating service supported by biodiversity. The semi-natural habitats surrounding vineyards landscapes such as hedgerows and grasslands can provide food and shelter for natural enemies of pests. The natural pest control also supports vineyard management techniques as it implies less use of pesticides.",
+        },
+      ],
+      inputData: [
+        {
+          type: "paragraph",
+          content:
+            "The following high-resolution layers from the European Environment Agency (2025) are used:",
+        },
+        {
+          type: "list",
+          items: [
+            "High Resolution Layer Tree Cover Density,",
+            "High Resolution Layer Woody Vegetation Mask,",
+            "High Resolution Layer Grassland,",
+            "CORINE Land Cover",
+          ],
+        },
+        {
+          type: "paragraph",
+          content:
+            "In addition, the Nitrogen layer from the CAPRI model is used to define the extensive grasslands (Koeble et al., 2026).",
+        },
+      ],
+      calculationProcess: [
+        {
+          type: "paragraph",
+          content:
+            "The index resamples the dataset published by Catarino et al. (2025).",
+        },
+        {
+          type: "list",
+          ordered: true,
+          items: [
+            "Merge tree-cover density and woody-vegetation-mask datasets. Apply morphological spatial pattern analysis to distinguish linear and areal features, and edge and interior positions.",
+            "Incorporate extensive grasslands identified using nitrogen inputs from the CAPRI nitrogen layer.",
+            "Estimate the contribution of semi-natural areas to natural pest control from average natural-enemy abundances within a 500 m radius.",
+            "Use CORINE Land Cover to restrict the result to agricultural areas.",
+          ],
+        },
+        {
+          type: "paragraph",
+          content:
+            "The calculated values are rescaled to a dimensionless index from 0 to 100 for display in WINEMAP.",
+        },
+      ],
+      unit: "Dimensionless index (0–100)",
+      keywords: [
+        "Agriculture",
+        "Pest Control",
+        "landscape complexity",
+        "habitat composition",
+      ],
+      spatial: {
+        resolution: "100 m",
+        representation: "Grid",
+        scope: "Alpine Space Cooperation Area",
+        referenceSystem: "EPSG:3035",
+        extent: {
+          north: 3042475,
+          south: 2221575,
+          west: 3848440,
+          east: 4852840,
+          unit: "m",
+        },
+      },
+      contacts: [
+        {
+          organisation: "Universität Bayreuth",
+          address: "Universitätsstraße 30, 95447 Bayreuth, Germany",
+          email: "ecological.services@uni-bayreuth.de",
+          phone: "+49 (0)921 / 55-2252",
+        },
+      ],
+      references: [
+        {
+          citation:
+            "Catarino, R., Klinnert, A., Barbosa, A. L., et al. (2025). Mapping the potential of natural pest control services in Pan - European landscapes at 50 m resolution. Scientific Data, 12, 1865.",
+          href: "https://doi.org/10.1038/s41597-025-06138-7",
+        },
+        {
+          citation:
+            "European Environment Agency. (2025). Copernicus Land Monitoring Service: Pan-European land monitoring products. European Union’s Copernicus Land Monitoring Service.",
+          href: "https://land.copernicus.eu/en/products?tab=full_coverage_land_cover__use",
+        },
+        {
+          citation:
+            "Koeble, R., Leip, A., Kempen, M., et al. (2026). EU wide disaggregated CAPRI model data: Crops, livestock, nitrogen in-and outputs (timeseries 2000–2018). Scientific Data, 13, 1085.",
+          href: "https://doi.org/10.1038/s41597-026-06919-8",
+        },
+      ],
+    },
     map: createMapConfig({ assetId: "pest_control_index_masked" }),
   },
   {
@@ -794,16 +1546,39 @@ export const Indicators: Indicator[] = [
     category: "ecosystem-services",
     apps: ["environment-browser"],
     subtitle: "Thermal growing conditions and ripening suitability",
-    description: [
-      "The Net Primary Production (NPP) indicator represents the amount of carbon fixed by vegetation through photosynthesis and available for plant growth. It is a fundamental measure of ecosystem productivity and reflects the capacity of ecosystems to generate biomass.",
-      "Higher NPP values indicate more productive ecosystems with favorable growing conditions, contributing to carbon sequestration, biomass availability, and overall ecosystem functioning. The indicator is expressed on a standardized 0–100 scale, where higher values correspond to greater ecosystem productivity.",
-    ],
-    methodology: [
-      "Annual Net Primary Production (g C/mÂ²/year) was derived from Gross Primary Production using a Carbon Use Efficiency factor of 0.5. The original EEA dataset (2018–2022) was averaged across the five-year period for the study area. The resulting values were standardized to a 0–100 index scale.",
-    ],
-    references: [
-      "European Environment Agency, 2023. Medium Resolution Net Primary Production [Dataset]- NPP, raster 196m version 1, Nov. 2023. European Environment Agency. Available at: https://sdi.eea.europa.eu/catalogue/srv/api/records/28d6b823-e2fd-4bf4-a6aa-cb6a359c52da?language=all (Accessed: 01/2025)(eea_r_3035_196_m_modis-npp_p_2000-2022_v01_r00)",
-    ],
+    metadata: {
+      description: [
+        {
+          type: "paragraph",
+          content:
+            "The Net Primary Production (NPP) indicator represents the amount of carbon fixed by vegetation through photosynthesis and available for plant growth. It is a fundamental measure of ecosystem productivity and reflects the capacity of ecosystems to generate biomass.",
+        },
+        {
+          type: "paragraph",
+          content:
+            "Higher NPP values indicate more productive ecosystems with favorable growing conditions, contributing to carbon sequestration, biomass availability, and overall ecosystem functioning. The indicator is expressed on a standardized 0–100 scale, where higher values correspond to greater ecosystem productivity.",
+        },
+      ],
+      rationale: [],
+      inputData: [],
+      calculationProcess: [
+        {
+          type: "paragraph",
+          content:
+            "Annual Net Primary Production (g C/mÂ²/year) was derived from Gross Primary Production using a Carbon Use Efficiency factor of 0.5. The original EEA dataset (2018–2022) was averaged across the five-year period for the study area. The resulting values were standardized to a 0–100 index scale.",
+        },
+      ],
+      unit: "Dimensionless index (0–100)",
+      keywords: [],
+      contacts: [],
+      references: [
+        {
+          citation:
+            "European Environment Agency, 2023. Medium Resolution Net Primary Production [Dataset]- NPP, raster 196m version 1, Nov. 2023. European Environment Agency. Available at: https://sdi.eea.europa.eu/catalogue/srv/api/records/28d6b823-e2fd-4bf4-a6aa-cb6a359c52da?language=all (Accessed: 01/2025)(eea_r_3035_196_m_modis-npp_p_2000-2022_v01_r00)",
+          href: "https://sdi.eea.europa.eu/catalogue/srv/api/records/28d6b823-e2fd-4bf4-a6aa-cb6a359c52da?language=all",
+        },
+      ],
+    },
     map: createMapConfig({ assetId: "netprimaryproduction" }),
   },
   {
@@ -813,20 +1588,58 @@ export const Indicators: Indicator[] = [
     apps: ["environment-browser"],
     subtitle:
       "Relative potential of landscapes to provide accessible nature-based recreation opportunities.",
-    description: [
-      "The Outdoor Recreation indicator represents the relative capacity of ecosystems to provide nature-based recreational opportunities. Access to natural and semi-natural environments contributes substantially to physical health, mental well-being, and overall quality of life.",
-      "Recreational attractiveness depends on multiple landscape characteristics, including naturalness, scenic diversity, terrain features, water presence, and accessibility. Areas combining ecological value with good accessibility typically offer higher recreational potential. The indicator is expressed on a 0–100 scale, where higher values indicate greater potential to support outdoor recreational activities.",
-    ],
-    methodology: [
-      "The model integrates six spatial components: degree of naturalness, presence of protected areas (e.g., Natura 2000), presence of water bodies, landscape diversity, terrain ruggedness, and density of mountain peaks. Accessibility weighting was applied to account for proximity to infrastructure and settlements. The composite indicator was standardized to a 0–100 scale.",
-    ],
-    references: [
-      'Schirpke, Uta, et al. "Revealing spatial and temporal patterns of outdoor recreation in the European Alps and their surroundings." Ecosystem services 31 (2018): 336-350.',
-      "EU, Copernicus Land Monitoring Service. (2019). European Environment Agency (EEA)-dataset: CORINE land cover-2018, version 2020_20u1. https://land.copernicus.eu/pan-european/corine-land-cover",
-      "European Environment Agency (EEA)-dataset: Natura 2000 (vector) - version 2017, Mar. 2018. European Environment Agency. Available at https://www.eea.europa.eu/en/datahub/datahubitem-view/6fc8ad2d-195d-40f4-bdec-576e7d1268e4?activeAccordion=1091667.(eea_v_3035_100_k_natura2000_p_2022_v01_r00)",
-      "European Environment Agency, 2016. EU-DEM v1.1. Copernicus Land Monitoring Service. https://sdi.eea.europa.eu/catalogue/srv/api/records/3473589f-0854-4601-919e-2e7dd172ff50",
-      "OpenStreetMap contributors. Country shapefiles [Data files from 01.2020]. Retrieved from https://download.geofabrik.de (2020)",
-    ],
+    metadata: {
+      description: [
+        {
+          type: "paragraph",
+          content:
+            "The Outdoor Recreation indicator represents the relative capacity of ecosystems to provide nature-based recreational opportunities. Access to natural and semi-natural environments contributes substantially to physical health, mental well-being, and overall quality of life.",
+        },
+        {
+          type: "paragraph",
+          content:
+            "Recreational attractiveness depends on multiple landscape characteristics, including naturalness, scenic diversity, terrain features, water presence, and accessibility. Areas combining ecological value with good accessibility typically offer higher recreational potential. The indicator is expressed on a 0–100 scale, where higher values indicate greater potential to support outdoor recreational activities.",
+        },
+      ],
+      rationale: [],
+      inputData: [],
+      calculationProcess: [
+        {
+          type: "paragraph",
+          content:
+            "The model integrates six spatial components: degree of naturalness, presence of protected areas (e.g., Natura 2000), presence of water bodies, landscape diversity, terrain ruggedness, and density of mountain peaks. Accessibility weighting was applied to account for proximity to infrastructure and settlements. The composite indicator was standardized to a 0–100 scale.",
+        },
+      ],
+      unit: "Dimensionless index (0–100)",
+      keywords: [],
+      contacts: [],
+      references: [
+        {
+          citation:
+            'Schirpke, Uta, et al. "Revealing spatial and temporal patterns of outdoor recreation in the European Alps and their surroundings." Ecosystem services 31 (2018): 336-350.',
+        },
+        {
+          citation:
+            "EU, Copernicus Land Monitoring Service. (2019). European Environment Agency (EEA)-dataset: CORINE land cover-2018, version 2020_20u1. https://land.copernicus.eu/pan-european/corine-land-cover",
+          href: "https://land.copernicus.eu/pan-european/corine-land-cover",
+        },
+        {
+          citation:
+            "European Environment Agency (EEA)-dataset: Natura 2000 (vector) - version 2017, Mar. 2018. European Environment Agency. Available at https://www.eea.europa.eu/en/datahub/datahubitem-view/6fc8ad2d-195d-40f4-bdec-576e7d1268e4?activeAccordion=1091667.(eea_v_3035_100_k_natura2000_p_2022_v01_r00)",
+          href: "https://www.eea.europa.eu/en/datahub/datahubitem-view/6fc8ad2d-195d-40f4-bdec-576e7d1268e4?activeAccordion=1091667.(eea_v_3035_100_k_natura2000_p_2022_v01_r00",
+        },
+        {
+          citation:
+            "European Environment Agency, 2016. EU-DEM v1.1. Copernicus Land Monitoring Service. https://sdi.eea.europa.eu/catalogue/srv/api/records/3473589f-0854-4601-919e-2e7dd172ff50",
+          href: "https://sdi.eea.europa.eu/catalogue/srv/api/records/3473589f-0854-4601-919e-2e7dd172ff50",
+        },
+        {
+          citation:
+            "OpenStreetMap contributors. Country shapefiles [Data files from 01.2020]. Retrieved from https://download.geofabrik.de (2020)",
+          href: "https://download.geofabrik.de",
+        },
+      ],
+    },
     map: createMapConfig({ assetId: "outdoor_recreation_index" }),
   },
   {
@@ -836,20 +1649,56 @@ export const Indicators: Indicator[] = [
     apps: ["environment-browser"],
     subtitle:
       "Relative scenic value of landscapes based on visibility and landscape composition.",
-    description: [
-      "The Landscape Aesthetics indicator represents the relative scenic value of landscapes. Scenic beauty influences human well-being, recreational behavior, and regional attractiveness, and is therefore an important cultural ecosystem service.",
-      "Landscape aesthetics depend on both intrinsic landscape characteristics and visibility. Diverse, natural, and visually structured environments are generally perceived as more attractive. The indicator is expressed on a 0–100 scale, where higher values indicate landscapes with higher relative scenic quality.",
-    ],
-    methodology: [
-      "The indicator combines a visibility analysis and an assessment of landscape beauty. Visibility was calculated using observer points distributed across raster cells and built-up areas, including population-weighted locations. Landscape beauty was estimated using proxy values assigned to land cover types and applying focal statistics within a 500 m radius to account for the perception of surrounding landscapes. User-generated Flickr photo data were additionally considered as a proxy for perceived attractiveness. Results were standardized to a 0–100 scale.",
-    ],
-    references: [
-      "GarcÃ­a, A. M., SantÃ©, I., Loureiro, X. & Miranda, D. Green infrastructure spatial planning considering ecosystem services assessment and trade-off analysis. Application at landscape scale in Galicia region (NW Spain). Ecosystem Services 43, 101115 (2020).",
-      "Schirpke, U. Effects of past landscape changes on aesthetic landscape values in the European Alps. Landscape and Urban Planning 13 (2021).",
-      "Marsoner, T., Simion, H., Giombini, V. et al. A detailed land use/land cover map for the European Alps macro region. Sci Data 10, 468 (2023). https://doi.org/10.1038/s41597-023-02344-3",
-      "European Environment Agency, 2016. EU-DEM v1.1. Copernicus Land Monitoring Service. https://sdi.eea.europa.eu/catalogue/srv/api/records/3473589f-0854-4601-919e-2e7dd172ff50",
-      "Schirpke, U., Meisch, C., Marsoner, T. & Tappeiner, U. Revealing spatial and temporal patterns of outdoor recreation in the European Alps and their surroundings. Ecosystem Services 31, 336â€“350 (2018).",
-    ],
+    metadata: {
+      description: [
+        {
+          type: "paragraph",
+          content:
+            "The Landscape Aesthetics indicator represents the relative scenic value of landscapes. Scenic beauty influences human well-being, recreational behavior, and regional attractiveness, and is therefore an important cultural ecosystem service.",
+        },
+        {
+          type: "paragraph",
+          content:
+            "Landscape aesthetics depend on both intrinsic landscape characteristics and visibility. Diverse, natural, and visually structured environments are generally perceived as more attractive. The indicator is expressed on a 0–100 scale, where higher values indicate landscapes with higher relative scenic quality.",
+        },
+      ],
+      rationale: [],
+      inputData: [],
+      calculationProcess: [
+        {
+          type: "paragraph",
+          content:
+            "The indicator combines a visibility analysis and an assessment of landscape beauty. Visibility was calculated using observer points distributed across raster cells and built-up areas, including population-weighted locations. Landscape beauty was estimated using proxy values assigned to land cover types and applying focal statistics within a 500 m radius to account for the perception of surrounding landscapes. User-generated Flickr photo data were additionally considered as a proxy for perceived attractiveness. Results were standardized to a 0–100 scale.",
+        },
+      ],
+      unit: "Dimensionless index (0–100)",
+      keywords: [],
+      contacts: [],
+      references: [
+        {
+          citation:
+            "GarcÃ­a, A. M., SantÃ©, I., Loureiro, X. & Miranda, D. Green infrastructure spatial planning considering ecosystem services assessment and trade-off analysis. Application at landscape scale in Galicia region (NW Spain). Ecosystem Services 43, 101115 (2020).",
+        },
+        {
+          citation:
+            "Schirpke, U. Effects of past landscape changes on aesthetic landscape values in the European Alps. Landscape and Urban Planning 13 (2021).",
+        },
+        {
+          citation:
+            "Marsoner, T., Simion, H., Giombini, V. et al. A detailed land use/land cover map for the European Alps macro region. Sci Data 10, 468 (2023). https://doi.org/10.1038/s41597-023-02344-3",
+          href: "https://doi.org/10.1038/s41597-023-02344-3",
+        },
+        {
+          citation:
+            "European Environment Agency, 2016. EU-DEM v1.1. Copernicus Land Monitoring Service. https://sdi.eea.europa.eu/catalogue/srv/api/records/3473589f-0854-4601-919e-2e7dd172ff50",
+          href: "https://sdi.eea.europa.eu/catalogue/srv/api/records/3473589f-0854-4601-919e-2e7dd172ff50",
+        },
+        {
+          citation:
+            "Schirpke, U., Meisch, C., Marsoner, T. & Tappeiner, U. Revealing spatial and temporal patterns of outdoor recreation in the European Alps and their surroundings. Ecosystem Services 31, 336â€“350 (2018).",
+        },
+      ],
+    },
     map: createMapConfig({ assetId: "landscape_aesthetics_index" }),
   },
   {
@@ -858,9 +1707,111 @@ export const Indicators: Indicator[] = [
     category: "ecosystem-services",
     apps: ["environment-browser"],
     subtitle: "",
-    description: [],
-    methodology: [],
-    references: [],
+    metadata: {
+      created: "29-06-2026",
+      description: [
+        {
+          type: "paragraph",
+          content:
+            "The Habitat Provision index represents the potential capacity of vineyard landscapes to provide habitat-supporting conditions for wild life. It is based on the presence of habitat supporting elements in vineyard landscapes units, including forests, grasslands, riparian zones, small woody features and protected areas. The indicator identifies vineyard landscapes where habitat provision is likely to be stronger, as well as areas where restoration or landscape planning measures could enhance biodiversity-supporting functions.",
+        },
+      ],
+      rationale: [
+        {
+          type: "paragraph",
+          content:
+            "Habitat provision is a key ecological function underpinning several ecosystem services. In vineyard landscapes, natural habitats can provide shelter, feeding resources, breeding sites and movement structures for wild species, including pollinators, natural enemies and other organisms contributing to agroecosystem functioning. The capacity of a landscape to provide habitats depends not only on the presence of these elements, but also on their abundance and spatial configuration around vineyard areas. Simplified or fragmented landscapes may reduce habitat availability and continuity, limiting the ecological functions that support biodiversity, pollination, biological control, water regulation and resilience.",
+        },
+      ],
+      inputData: [
+        {
+          type: "paragraph",
+          content:
+            "The indicator is calculated using datasets from Copernicus and the LUISA land-use/land-cover map (European Commission. Joint Research Centre, 2021; European Environment Agency, 2025). The selected classes include:",
+        },
+        {
+          type: "list",
+          items: [
+            "forests, grasslands, small woody features from the Copernicus – Full-coverage Land Cover and Land Use.",
+            "Natura 2000 and Riparian areas land-use/land-cover map from the Copernicus - Land Cover & Use in Priority Areas.",
+            "Viticultural areas are created by merging data from different sources: a specific land-use/land-cover map developed for the Alpine Space Cooperation Area (Marsoner et al., 2023), Copernicus High Resolution Layer Croplands (European Environment Agency, 2025), and an improved version of Corine Land Cover (European Commission. Joint Research Centre, 2021).",
+          ],
+        },
+      ],
+      calculationProcess: [
+        {
+          type: "list",
+          ordered: true,
+          items: [
+            "Harmonise selected land-use/land-cover classes from LUISA, Copernicus full-coverage products, Natura 2000 and riparian-area datasets.",
+            "Create a binary raster: assign 1 to natural, semi-natural or protected landscape elements relevant for habitat provision, and 0 to other cells.",
+            "For each 10 m cell, sum habitat-supporting elements within a circular neighbourhood with a radius of 4,928 m.",
+            "Summarise the result using vineyard areas at 100 m resolution.",
+          ],
+        },
+        {
+          type: "paragraph",
+          content:
+            "The neighbourhood radius represents the typical landscape context of Alpine vineyards. It is the median across 2000–2018 of the 75th-percentile distance to the fifth-nearest vineyard-patch centroid.",
+        },
+        {
+          type: "paragraph",
+          content:
+            "Higher values indicate greater potential to support wild species and biodiversity-related ecosystem services. Lower values indicate more simplified or fragmented landscapes with weaker habitat provision potential.",
+        },
+        {
+          type: "paragraph",
+          content:
+            "The calculated values are rescaled to a dimensionless index from 0 to 100 for display in WINEMAP.",
+        },
+      ],
+      unit: "Dimensionless index (0–100)",
+      keywords: [
+        "Ecosystem services",
+        "Ecological connectivity",
+        "Ecological flows",
+        "Green infrastructure",
+        "Viticultural landscapes",
+      ],
+      spatial: {
+        resolution: "100 m",
+        representation: "Grid",
+        scope: "Alpine Space Cooperation Area",
+        referenceSystem: "EPSG:3035",
+        extent: {
+          north: 3050345,
+          south: 2221245,
+          west: 3830240,
+          east: 4854640,
+          unit: "m",
+        },
+      },
+      contacts: [
+        {
+          organisation: "Universität Bayreuth",
+          address: "Universitätsstraße 30, 95447 Bayreuth, Germany",
+          email: "ecological.services@uni-bayreuth.de",
+          phone: "+49 (0)921 / 55-2252",
+        },
+      ],
+      references: [
+        {
+          citation:
+            "European Commission. Joint Research Centre. (2021). The LUISA Base Map 2018: A Geospatial Data Fusion Approach to Increase the Detail of European Land Use/Land Cover Data. Publications Office.",
+          href: "https://doi.org/10.2760/503006",
+        },
+        {
+          citation:
+            "European Environment Agency. (2025). Copernicus Land Monitoring Service: Pan-European Land Monitoring Products. European Union’s Copernicus Land Monitoring Service.",
+          href: "https://land.copernicus.eu/en/products?tab=full_coverage_land_cover__use",
+        },
+        {
+          citation:
+            "Marsoner, T., Simion, H., Giombini, V., Egarter Vigl, L., & Candiago, S. (2023). A Detailed Land Use/Land Cover Map for the European Alps Macro Region. Scientific Data 10 (1), 468.",
+          href: "https://doi.org/10.1038/s41597-023-02344-3",
+        },
+      ],
+    },
     map: createMapConfig({ assetId: "habitat_provision" }),
   },
   {
@@ -869,9 +1820,182 @@ export const Indicators: Indicator[] = [
     category: "ecosystem-services",
     apps: ["environment-browser"],
     subtitle: "",
-    description: [],
-    methodology: [],
-    references: [],
+    metadata: {
+      created: "16-07-2026",
+      description: [
+        {
+          type: "paragraph",
+          content:
+            "The local water recharge index reflects the amount of rainfall that contributes to infiltration and groundwater recharge after accounting for water that is lost through runoff, evaporation, and used by vegetation.",
+        },
+      ],
+      rationale: [
+        {
+          type: "paragraph",
+          content:
+            "Water is essential for viticulture. Both insufficient and excessive water can affect vineyard landscapes by altering soil conditions and influencing grapevine development. Maintaining a balanced water supply is therefore important for the vineyards. Local water recharge also provides insights of how the vineyard landscapes contributes to the regulation of water.",
+        },
+      ],
+      inputData: [
+        {
+          type: "paragraph",
+          content:
+            "Local water recharge is obtained through the InVEST Seasonal Water Yield model (Natural Capital Project, 2025). The following data is needed:",
+        },
+        {
+          type: "list",
+          items: [
+            "Land use/land cover: CORINE Land Cover 2018 from the Copernicus Land Monitoring Service (2020), the LUISA Base Map 2018 from Pigaiani & Batista e Silva (2021), and the land use/land cover map for the European Alps macro-region from Marsoner et al. (2023) are combined and processed to produce a final land use/land cover map from 2018 and used in the model.",
+            "Digital Elevation Model: The EU-DEM dataset from Eurostat (2016) is used to represent the terrain.",
+            "Watersheds: Watersheds from Lehner & Grill (2013) were used as area of interest (AOI).",
+            "Climate data: Monthly precipitation and monthly potential evapotranspiration data for 2018 are obtained from TerraClimate (Abatzoglou et al., 2018).",
+            "Soil data: Soil hydrologic group information is obtained from Future Water (2026).",
+            "Rain events: Daily precipitation for 2018 are taken from the CHELSA-daily dataset (Karger, 2025).",
+            "Biophysical parameters: The crop coefficient (Kc) and curve number values, are taken using information from Allen et al. (1998) and Jaafar et al. (2019).",
+          ],
+        },
+      ],
+      calculationProcess: [
+        {
+          type: "paragraph",
+          content:
+            "The InVEST Seasonal Water Yield model calculates local water recharge using an annual water balance: precipitation remaining after quickflow (runoff) and actual evapotranspiration.",
+        },
+        {
+          type: "equation",
+          label: "Annual local water recharge",
+          expression: "Lᵢ = Pᵢ − QFᵢ − AETᵢ",
+          variables: [
+            {
+              symbol: "Pᵢ",
+              meaning: "Annual precipitation",
+            },
+            {
+              symbol: "QFᵢ",
+              meaning: "Annual quickflow",
+            },
+            {
+              symbol: "AETᵢ",
+              meaning: "Annual actual evapotranspiration",
+            },
+          ],
+        },
+        {
+          type: "paragraph",
+          content:
+            "Actual evapotranspiration is calculated based on potential evapotranspiration. Monthly potential evapotranspiration is calculated from reference evapotranspiration and the crop coefficient.",
+        },
+        {
+          type: "equation",
+          label: "Monthly potential evapotranspiration",
+          expression: "PET = Kc × ET₀",
+          variables: [
+            {
+              symbol: "Kc",
+              meaning: "Crop coefficient",
+            },
+            {
+              symbol: "ET₀",
+              meaning: "Reference evapotranspiration",
+            },
+          ],
+        },
+        {
+          type: "paragraph",
+          content:
+            "Monthly actual evapotranspiration values are summed to obtain the annual value used in the recharge calculation.",
+        },
+        {
+          type: "paragraph",
+          content:
+            "The calculated values are rescaled to a dimensionless index from 0 to 100 for display in WINEMAP.",
+        },
+      ],
+      unit: "Dimensionless index (0–100)",
+      keywords: [
+        "Water regulation",
+        "local water recharge",
+        "Viticulture",
+        "InVEST",
+        "SWY",
+      ],
+      spatial: {
+        resolution: "100 m",
+        representation: "Grid",
+        scope: "Alpine Space Cooperation Area",
+        referenceSystem: "EPSG:3035",
+        extent: {
+          north: 3050289,
+          south: 2221189,
+          west: 3830183,
+          east: 4854683,
+          unit: "m",
+        },
+      },
+      contacts: [
+        {
+          organisation: "Universität Bayreuth",
+          address: "Universitätsstraße 30, 95447 Bayreuth, Germany",
+          email: "ecological.services@uni-bayreuth.de",
+          phone: "+49 (0)921 / 55-2252",
+        },
+      ],
+      references: [
+        {
+          citation:
+            "Abatzoglou, J. T., Dobrowski, S. Z., Parks, S. A., & Hegewisch, K. C. (2018). TerraClimate, a high-resolution global dataset of monthly climate and climatic water balance from 1958–2015",
+          href: "https://doi.org/10.1038/sdata.2017.191",
+        },
+        {
+          citation:
+            "Allen, R. G., Pereira, L. S., Raes, D., & Smith, M. (1998). Crop evapotranspiration: Guidelines for computing crop water requirements (FAO Irrigation and Drainage Paper 56). Food and Agriculture Organization of the United Nations.",
+        },
+        {
+          citation:
+            "Copernicus Land Monitoring Service. (2020). CORINE Land Cover 2018 (vector/raster 100 m), Europe, 6 -yearly.",
+          href: "https://land.copernicus.eu/en/products/corine-land-cover/clc2018",
+        },
+        {
+          citation: "Eurostat. (2016). EU-DEM (Slope). European Commission.",
+          href: "https://ec.europa.eu/eurostat/web/gisco/geodata/digital-elevation-model/eu-dem#Slope",
+        },
+        {
+          citation:
+            "FutureWater. FutureWater: Research and consultancy for a sustainable future of our water resources. Retrieved online 02, 2026, from",
+          href: "https://www.futurewater.eu/",
+        },
+        {
+          citation:
+            "Jaafar, H. H., Farah A. A., & Naji El B. (2019). GCN250, New Global Gridded Curve Numbers for Hydrologic Modeling and Design. Scientific Data 6 (1), 145.",
+          href: "https://doi.org/10.1038/s41597-019-0155-x",
+        },
+        {
+          citation:
+            "Karger, D. N. (2025). CHELSA-daily climate data at high resolution. EnviDat.",
+          href: "https://doi.org/10.16904/envidat.687",
+        },
+        {
+          citation:
+            "Lehner, B., & Grill, G. (2013). Global river hydrography and network routing: Baseline data and new approaches to study the world’s large river systems. Hydrological Processes, 27 (15), 2171–2186.",
+          href: "https://doi.org/10.1002/hyp.9740",
+        },
+        {
+          citation:
+            "Marsoner, T., Simion, H., Giombini, V., Egarter Vigl, L. & Candiago, S. (2023). A Detailed Land Use/Land Cover Map for the European Alps Macro Region. Scientific Data 10 (1), 468.",
+          href: "https://doi.org/10.1038/s41597-023-02344-3",
+        },
+        {
+          citation:
+            "Natural Capital Project. (2025). InVEST. Seasonal Water Yield model: User guide. Stanford University.",
+          href: "https://storage.googleapis.com/releases.naturalcapitalproject.org/invest-userguide/latest/en/seasonal_water_yield.html",
+        },
+        {
+          citation:
+            "Pigaiani, C., & Batista e Silva, F. 2021. The LUISA Base Map 2018 (EUR 30663 EN). Publications Office of the European Union.",
+          href: "https://doi.org/10.2760/503006",
+        },
+      ],
+    },
     map: createMapConfig({ assetId: "local_recharge" }),
   },
   {
@@ -880,9 +2004,112 @@ export const Indicators: Indicator[] = [
     category: "ecosystem-services",
     apps: ["environment-browser"],
     subtitle: "",
-    description: [],
-    methodology: [],
-    references: [],
+    metadata: {
+      created: "01-04-2026",
+      description: [
+        {
+          type: "paragraph",
+          content:
+            "The persistence of vineyard landscape index quantifies the historical continuity, and therefore the potential heritage value, of viticultural landscapes based on the persistence of vineyards over time. It analyses vineyard landscapes across the Alpine Space cooperation area from 2000 to 2018.",
+        },
+      ],
+      rationale: [
+        {
+          type: "paragraph",
+          content:
+            "Vineyard landscapes are cultural landscapes with features encompassing traditional agricultural practices and peculiar landscape structures. By analysing the historical persistence of vineyard areas, it is possible to get a proxy of its capacity to supply heritage values in the face of drivers such as landscape intensification. The index assigns higher values to vineyard areas with long historical persistence and a reduced current surface compared with the past. Conversely, where vineyard surface has increased over time, the index returns lower values.",
+        },
+      ],
+      inputData: [
+        {
+          type: "paragraph",
+          content:
+            "Layers from Corine Land Cover layers for 2000, 2006, 2012 and 2018 are used to identify the presence and surface extent of vineyards within each 100 m cell (European Environment Agency, 2025). Vineyard areas are extracted for each reference year and used to calculate both temporal persistence and the change in vineyard surface between 2000 and 2018.",
+        },
+      ],
+      calculationProcess: [
+        {
+          type: "paragraph",
+          content:
+            "The calculation is adapted from Piras et al. (2025). Vineyard landscapes are defined using a circular neighbourhood with a radius of 4,928 m. This is the median across years of the 75th-percentile distance to the fifth-nearest vineyard-patch centroid.",
+        },
+        {
+          type: "paragraph",
+          content:
+            "The same radius is used for all years to keep the landscape definition consistent over 2000–2018. For each 100 m cell, historical presence is multiplied by the ratio of vineyard surface in 2000 to vineyard surface in 2018.",
+        },
+        {
+          type: "equation",
+          label: "Persistence of vineyard landscapes",
+          expression: "Pvl = Hpv × (Hgd / Pgd)",
+          variables: [
+            {
+              symbol: "Hpv",
+              meaning:
+                "Number of reference years with vineyards divided by the total number of reference years considered",
+            },
+            {
+              symbol: "Hgd",
+              meaning: "Vineyard surface in 2000",
+            },
+            {
+              symbol: "Pgd",
+              meaning: "Vineyard surface in 2018",
+            },
+          ],
+        },
+        {
+          type: "paragraph",
+          content:
+            "Higher values indicate long historical persistence combined with a decrease in vineyard extent compared with the past.",
+        },
+        {
+          type: "paragraph",
+          content:
+            "The calculated values are rescaled to a dimensionless index from 0 to 100 for display in WINEMAP.",
+        },
+      ],
+      unit: "Dimensionless index (0–100)",
+      keywords: [
+        "Viticulture",
+        "Landscape continuity",
+        "Temporal analysis",
+        "Heritage",
+      ],
+      spatial: {
+        resolution: "100 m",
+        representation: "Grid",
+        scope: "Alpine Space Cooperation Area",
+        referenceSystem: "EPSG:3035",
+        extent: {
+          north: 2993675,
+          south: 2228275,
+          west: 3850440,
+          east: 4849640,
+          unit: "m",
+        },
+      },
+      contacts: [
+        {
+          organisation: "Universität Bayreuth",
+          address: "Universitätsstraße 30, 95447 Bayreuth, Germany",
+          email: "ecological.services@uni-bayreuth.de",
+          phone: "+49 (0)921 / 55-2252",
+        },
+      ],
+      references: [
+        {
+          citation:
+            "European Environment Agency. (2025). Corine Land Cover. Version Corine land cover 2018 version 2020.",
+          href: "https://land.copernicus.eu/pan-european/corine-land-cover/clc2018",
+        },
+        {
+          citation:
+            "Piras, F., Santoro, A., Romano, F., & Agnoletti, M. (2025). The VASA (Historical and Environmental Evaluation) Multitemporal Approach for the Analysis and Assessment of Rural Landscape Transformations. Landscape Ecology 40 (3): 56.",
+          href: "https://doi.org/10.1007/s10980-025-02072-6",
+        },
+      ],
+    },
     map: createMapConfig({ assetId: "persistence_vineyard_landscape" }),
   },
   {
@@ -1050,9 +2277,122 @@ export const Indicators: Indicator[] = [
     category: "ecosystem-services",
     apps: ["environment-browser"],
     subtitle: "",
-    description: [],
-    methodology: [],
-    references: [],
+    metadata: {
+      created: "21-08-2026",
+      description: [
+        {
+          type: "paragraph",
+          content:
+            "The potential of wine production index assesses the potential spatial distribution of vineyards with higher and lower productivity. It is calculated considering the wine production for the year 2018, downscaling it using information about agri-environmental zones and phenological indicators to the vineyard level, so to provide information of more and less productive areas in the Alpine Space cooperation area.",
+        },
+      ],
+      rationale: [
+        {
+          type: "paragraph",
+          content:
+            "Wine production is the most important ecosystem service provided by vineyard landscapes, which own existence is tied to the production of grapes and the related products. Allocation of wine production is particularly difficult because production data are usually not available at fine grain scale and production depends on multiple local factors. The index is disaggregating statistics on wine yield at regional level using remote sensed data and needs to be considered as an indications of areas with higher and lower yields, with all the related limitations.",
+        },
+      ],
+      inputData: [
+        {
+          type: "list",
+          items: [
+            "Wine production values (hl) for 2018 are taken from different national and regional statistical offices. The production data is typically provided in either wine or grape yield and converted accordingly, using a factor of 0.7, for which 1 kg grapes correspond to 0.7 l wine (Food and Agriculture Organization of the United Nations, 2009).",
+            "Viticultural areas are created by merging data from different sources: a specific land-use/land-cover map developed for the Alpine Space Cooperation Area (Marsoner et al., 2023), Copernicus High Resolution Layer Croplands (European Environment Agency, 2025), and an improved version of Corine Land Cover (European Commission. Joint Research Centre, 2021).",
+            "Data about the characterization of agricultural systems into agri-environmental zones is taken from (Beckmann et al., 2022).",
+            "Two datasets describing vegetation growth are used: the Total Productivity, which is the growing season integral computed using plant phenology measurements values between the start and end of each season (European Environment Agency, 2021b), and the Season Maximum Date which is the date of the maximum measured plant phenology (European Environment Agency, 2021a).",
+          ],
+        },
+      ],
+      calculationProcess: [
+        {
+          type: "paragraph",
+          content:
+            "Wine production for 2018 is downscaled from administrative units to vineyard pixels.",
+        },
+        {
+          type: "list",
+          ordered: true,
+          items: [
+            "Filter total productivity data to pixels whose peak productivity falls within the peak grape-growing period, 1 May–31 July.",
+            "Intersect the administrative units reporting wine or grape production with agri-environmental classes to create unique production zones.",
+            "Use total productivity during the grape-growing period, agri-environmental classes and the number of vineyards to weight more and less productive zones and allocate wine yield among them.",
+            "Allocate each zone's production to 10 m vineyard pixels using total productivity for the zone and for each vineyard pixel.",
+            "Summarise mean vineyard yield within a circular neighbourhood with a radius of 4,928 m, using vineyard areas at 100 m resolution.",
+          ],
+        },
+        {
+          type: "paragraph",
+          content:
+            "The neighbourhood radius represents the typical landscape context of Alpine vineyards: the median across years of the 75th-percentile distance to the fifth-nearest vineyard-patch centroid.",
+        },
+        {
+          type: "paragraph",
+          content:
+            "The calculated values are rescaled to a dimensionless index from 0 to 100 for display in WINEMAP.",
+        },
+      ],
+      unit: "Dimensionless index (0–100)",
+      keywords: ["Viticulture", "wine production", "grape production"],
+      spatial: {
+        resolution: "100 m",
+        representation: "Grid",
+        scope: "Alpine Space Cooperation Area",
+        referenceSystem: "EPSG:3035",
+        extent: {
+          north: 2993675,
+          south: 2228275,
+          west: 3850440,
+          east: 4849640,
+          unit: "m",
+        },
+      },
+      contacts: [
+        {
+          organisation: "Universität Bayreuth",
+          address: "Universitätsstraße 30, 95447 Bayreuth, Germany",
+          email: "ecological.services@uni-bayreuth.de",
+          phone: "+49 (0)921 / 55-2252",
+        },
+      ],
+      references: [
+        {
+          citation:
+            "Beckmann, M., Didenko, G., Bullock, J. M. et al. (2022). Archetypes of Agri-Environmental Potential: A Multi-Scale Typology for Spatial Stratification and Upscaling in Europe. Environmental Research Letters 17 (11): 115008.",
+          href: "https://doi.org/10.1088/1748-9326/ac9cf5",
+        },
+        {
+          citation:
+            "European Commission. Joint Research Centre. (2021). The LUISA Base Map 2018: A Geospatial Data Fusion Approach to Increase the Detail of European Land Use/Land Cover Data. Publications Office.",
+          href: "https://doi.org/10.2760/503006",
+        },
+        {
+          citation:
+            "European Environment Agency. (2021a). Season Maximum Date 2017-Present (Raster 10 m), Europe, Yearly, Sept. 2021. (Version 01.01). GeoTIFF. European Environment Agency.",
+          href: "https://doi.org/10.2909/E2F5FAE4-7EFC-440B-B04F-4F6EE1C48E69",
+        },
+        {
+          citation:
+            "European Environment Agency. (2021b). Total Productivity 2017-Present (Raster 10 m), Europe, Yearly, Sept. 2021. (Version 01.01). GeoTIFF. European Environment Agency.",
+          href: "https://doi.org/10.2909/977E4BB8-407F-48EC-B4C4-403BCA5A6A3B",
+        },
+        {
+          citation:
+            "European Environment Agency. (2025). Copernicus Land Monitoring Service: Pan-European Land Monitoring Products. European Union’s Copernicus Land Monitoring Service.",
+          href: "https://land.copernicus.eu/en/products?tab=full_coverage_land_cover__use",
+        },
+        {
+          citation:
+            "Food and Agriculture Organization of the United Nations. (2009). Grapes/Wine Agribusiness Handbook.",
+          href: "https://www.fao.org/4/al176e/al176e.pdf",
+        },
+        {
+          citation:
+            "Marsoner, T., Simion, H., Giombini, V., Egarter Vigl, L., & Candiago, S. (2023). A Detailed Land Use/Land Cover Map for the European Alps Macro Region. Scientific Data 10 (1), 468.",
+          href: "https://doi.org/10.1038/s41597-023-02344-3",
+        },
+      ],
+    },
     map: createMapConfig({ assetId: "potential_of_wine_production" }),
   },
   {
@@ -1180,9 +2520,102 @@ export const Indicators: Indicator[] = [
     category: "ecosystem-services",
     apps: ["environment-browser"],
     subtitle: "",
-    description: [],
-    methodology: [],
-    references: [],
+    metadata: {
+      created: "19-06-2026",
+      description: [
+        {
+          type: "paragraph",
+          content:
+            "The recreation flow index quantifies the density of recreational paths and tracks within viticultural areas of the Alpine Space Cooperation Area. The dataset is developed using outdoor recreation track data from Outdooractive (Outdooractive, 2026) and vineyard areas in the Alpine Space cooperation areas. The indicator identifies vineyards that are crossed by a higher concentration of recreational paths and therefore assesses the potential interaction between viticultural landscapes and outdoor recreation.",
+        },
+      ],
+      rationale: [
+        {
+          type: "paragraph",
+          content:
+            "Viticultural landscapes in the Alpine Space are often multifunctional areas where agricultural production, cultural landscapes, tourism and outdoor recreation overlap. A higher density of recreational paths within vineyard areas may indicate greater recreational accessibility, visibility and potential use of vineyard landscapes by hikers, cyclists and other outdoor users.",
+        },
+      ],
+      inputData: [
+        {
+          type: "list",
+          items: [
+            "Outdoor recreation tracks are obtained from Outdooractive, an outdoor recreation platform providing track information for activities such as hiking, cycling, mountain biking, and trail running (Outdooractive, 2026).",
+            "Viticultural areas are created by merging data from different sources: a specific land-use/land-cover map developed for the Alpine Space Cooperation Area (Marsoner et al., 2023), Copernicus High Resolution Layer Croplands product (Copernicus, 2025), and an improved version of Corine Land Cover (Pigaiani et al., 2021).",
+          ],
+        },
+      ],
+      calculationProcess: [
+        {
+          type: "list",
+          ordered: true,
+          items: [
+            "Harmonise Outdooractive track geometries to a consistent line-based representation of recreational paths.",
+            "Intersect the tracks with viticultural areas and retain the portions within vineyard landscapes at 100 m resolution.",
+            "Calculate local path concentration using line-density analysis and divide by the viticultural area.",
+          ],
+        },
+        {
+          type: "paragraph",
+          content:
+            "Higher values identify vineyard areas with more outdoor recreation paths. Lower values indicate fewer or no recorded recreational paths.",
+        },
+        {
+          type: "paragraph",
+          content:
+            "The calculated values are rescaled to a dimensionless index from 0 to 100 for display in WINEMAP.",
+        },
+      ],
+      unit: "Dimensionless index (0–100)",
+      keywords: [
+        "Outdoor recreation",
+        "Viticulture",
+        "Path density",
+        "Tourism",
+        "Recreational accessibility",
+        "Alpine Space",
+      ],
+      spatial: {
+        resolution: "100 m",
+        representation: "Grid",
+        scope: "Alpine Space Cooperation Area",
+        referenceSystem: "EPSG:3035",
+        extent: {
+          north: 3031075,
+          south: 2229875,
+          west: 3850340,
+          east: 4852840,
+          unit: "m",
+        },
+      },
+      contacts: [
+        {
+          organisation: "Universität Bayreuth",
+          address: "Universitätsstraße 30, 95447 Bayreuth, Germany",
+          email: "ecological.services@uni-bayreuth.de",
+          phone: "+49 (0)921 / 55-2252",
+        },
+      ],
+      references: [
+        {
+          citation:
+            "Copernicus Land Monitoring Service. (2025). High Resolution Layer Croplands: Crop Types. European Environment Agency.",
+        },
+        {
+          citation:
+            "Marsoner, T., Simion, H., Giombini, V., Egarter Vigl, L., & Candiago, S. (2023). A Detailed Land Use/Land Cover Map for the European Alps Macro Region. Scientific Data 10 (1), 468.",
+          href: "https://doi.org/10.1038/s41597-023-02344-3",
+        },
+        {
+          citation:
+            "Outdooractive. (2026). Outdoor recreation tracks and route data. Outdooractive platform.",
+        },
+        {
+          citation:
+            "Pigaiani, C., Batista e Silva, F., Baranzelli, C., & Lavalle, C. (2021). The LUISA Base Map 2018. Publications Office of the European Union / Joint Research Centre.",
+        },
+      ],
+    },
     map: createMapConfig({ assetId: "recreation_flow" }),
   },
 ];

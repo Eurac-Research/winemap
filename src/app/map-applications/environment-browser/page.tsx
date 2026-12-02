@@ -13,7 +13,6 @@ import {
   FileChartColumn,
   Info,
   Map as MapIcon,
-  Navigation2,
 } from "lucide-react";
 import maplibregl from "maplibre-gl";
 import type { MapMouseEvent } from "maplibre-gl";
@@ -966,20 +965,11 @@ export default function EnvironmentBrowserPage() {
                 ) : null}
               </div>
 
-              {selectedInfo.metadata && (
-                <IndicatorMetadataDetails
-                  metadata={selectedInfo.metadata}
-                  compact
-                />
-              )}
+              <IndicatorMetadataDetails
+                metadata={selectedInfo.metadata}
+                compact
+              />
               <dl className={styles.detailGrid}>
-                <div className={styles.detailItem}>
-                  <dt>
-                    <Navigation2 className="h-4 w-4" />
-                    <span>Description</span>
-                  </dt>
-                  <dd>{selectedInfo.description?.join(" ")}</dd>
-                </div>
                 <div className={styles.detailItem}>
                   <dt>
                     <ExternalLink className="h-4 w-4" />
