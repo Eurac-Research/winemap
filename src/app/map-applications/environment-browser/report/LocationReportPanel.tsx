@@ -15,22 +15,14 @@ const indicators = getIndicatorsWithMapByApp("environment-browser");
 export function LocationReportPanel({
   open,
   location,
-  initialIndicatorId,
   onClose,
 }: {
   open: boolean;
   location: ReportLocation | null;
-  initialIndicatorId?: string;
   onClose: () => void;
 }) {
   const [selection, setSelection] = useState<ReportSelection>(() => ({
-    indicatorIds: indicators
-      .filter(
-        (indicator) =>
-          indicator.category === "topography" ||
-          indicator.id === initialIndicatorId,
-      )
-      .map((indicator) => indicator.id),
+    indicatorIds: indicators.map((indicator) => indicator.id),
   }));
   const [retry, setRetry] = useState(0);
   const closeRef = useRef<HTMLButtonElement>(null);

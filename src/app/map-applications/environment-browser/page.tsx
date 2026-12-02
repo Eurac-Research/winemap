@@ -931,7 +931,6 @@ export default function EnvironmentBrowserPage() {
         <LocationReportPanel
           open={reportOpen}
           location={reportLocation}
-          initialIndicatorId={selectedIndicatorId}
           onClose={() => setReportOpen(false)}
         />
       )}
