@@ -1076,6 +1076,16 @@
   transform: translate(-50%, -50%);
 }
 
+@media (min-width: 768px) {
+  .modalDialog {
+    max-width: 52rem;
+  }
+}
+
+.modalSurface .detailGrid {
+  margin-top: 2rem;
+}
+
 .modalSurface {
   border: 1px solid var(--border);
   border-radius: 1.5rem;
