@@ -301,7 +301,7 @@ export const Indicators: Indicator[] = [
       spatial: {
         resolution: "~1 km (30 arc-seconds)",
         representation: "Grid",
-        scope: "Alpine Space Cooperation Area",
+        scope: "Europe",
         referenceSystem: "EPSG:3035",
       },
       contacts: [
@@ -374,7 +374,7 @@ export const Indicators: Indicator[] = [
       spatial: {
         resolution: "~1 km (30 arc-seconds)",
         representation: "Grid",
-        scope: "Alpine Space Cooperation Area",
+        scope: "Europe",
         referenceSystem: "EPSG:3035",
       },
       contacts: [
@@ -467,7 +467,7 @@ export const Indicators: Indicator[] = [
       spatial: {
         resolution: "~1 km (30 arc-seconds)",
         representation: "Grid",
-        scope: "Alpine Space Cooperation Area",
+        scope: "Europe",
         referenceSystem: "EPSG:3035",
       },
       contacts: [
@@ -555,7 +555,7 @@ export const Indicators: Indicator[] = [
       spatial: {
         resolution: "~1 km (30 arc-seconds)",
         representation: "Grid",
-        scope: "Alpine Space Cooperation Area",
+        scope: "Europe",
         referenceSystem: "EPSG:3035",
       },
       contacts: [
@@ -668,7 +668,7 @@ export const Indicators: Indicator[] = [
       spatial: {
         resolution: "~1 km (30 arc-seconds)",
         representation: "Grid",
-        scope: "Alpine Space Cooperation Area",
+        scope: "Europe",
         referenceSystem: "EPSG:3035",
       },
       contacts: [
