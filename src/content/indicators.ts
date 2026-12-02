@@ -60,13 +60,67 @@ export type IndicatorReference = {
 
 export type IndicatorReferenceContent = string | IndicatorReference;
 
+/** Inline formatting shared by metadata paragraphs, lists, tables and equations. */
+export type MetadataInline = string | RichTextSegment[];
+
+export type MetadataBlock =
+  | { type: "paragraph"; content: MetadataInline }
+  | { type: "heading"; text: string }
+  | { type: "list"; ordered?: boolean; items: MetadataInline[] }
+  | {
+      type: "table";
+      caption?: string;
+      columns: string[];
+      rows: MetadataInline[][];
+    }
+  | {
+      type: "equation";
+      expression: string;
+      label: string;
+      variables?: { symbol: string; meaning: string }[];
+    };
+
+export type IndicatorContact = {
+  organisation: string;
+  address: string;
+  email?: string;
+  phone?: string;
+};
+
+export type IndicatorMetadata = {
+  /** Human-readable to support partial dates and source notes. */
+  created: string;
+  description: MetadataBlock[];
+  rationale: MetadataBlock[];
+  inputData: MetadataBlock[];
+  calculationProcess: MetadataBlock[];
+  unit: string;
+  keywords: string[];
+  spatial: {
+    resolution: string;
+    representation: string;
+    scope: string;
+    referenceSystem: string;
+    extent: {
+      north: number;
+      south: number;
+      west: number;
+      east: number;
+      unit: string;
+    };
+  };
+  contacts: IndicatorContact[];
+  references: { citation: MetadataInline; href?: string }[];
+};
+
 export type Indicator = {
   id: string;
   category: IndicatorCategory;
   apps: AppId[];
   name: string;
   subtitle?: string;
-  description: string[];
+  metadata?: IndicatorMetadata;
+  description?: string[];
   methodology?: RichTextContent[];
   references?: IndicatorReferenceContent[];
   map?: IndicatorMapConfig;
@@ -232,10 +286,77 @@ export const Indicators: Indicator[] = [
     category: "climate",
     apps: ["environment-browser"],
     subtitle: "Average annual temperature.",
-    description: [
-      "Temperature represents the average annual air temperature for the selected climate period and scenario. It is a core climate variable for evaluating regional growing conditions and climate change exposure.",
-    ],
-    references: [],
+    metadata: {
+      created: "15 July 2025",
+      description: [
+        {
+          type: "paragraph",
+          content:
+            "Annual mean temperature is the average air temperature recorded over a year at a specific location.",
+        },
+      ],
+      rationale: [
+        {
+          type: "paragraph",
+          content:
+            "Annual mean temperature represents the overall thermal conditions of a location over time. Changes in temperature influence grape phenology and wine quality. This indicator allows straightforward comparison between regions and years.",
+        },
+      ],
+      inputData: [
+        {
+          type: "paragraph",
+          content:
+            "CHELSA high-resolution monthly temperature data from 1981–2010 (Karger et al., 2017, 2021).",
+        },
+      ],
+      calculationProcess: [
+        {
+          type: "paragraph",
+          content:
+            "The annual mean temperature is the sum of all temperature records for a given year divided by the number of records in that year.",
+        },
+      ],
+      unit: "°C",
+      keywords: [
+        "Viticulture",
+        "Phenology",
+        "Temperature",
+        "Thermal condition",
+      ],
+      spatial: {
+        resolution: "~1 km (30 arc-seconds)",
+        representation: "Grid",
+        scope: "Alpine Space Cooperation Area",
+        referenceSystem: "EPSG:3035",
+        extent: {
+          north: 3079275,
+          south: 2209275,
+          west: 3802340,
+          east: 4910340,
+          unit: "m",
+        },
+      },
+      contacts: [
+        {
+          organisation: "Universität Bayreuth",
+          address: "Universitätsstraße 30, 95447 Bayreuth, Germany",
+          email: "ecological.services@uni-bayreuth.de",
+          phone: "+49 (0)921 / 55-2252",
+        },
+      ],
+      references: [
+        {
+          citation:
+            "Karger, D. N., Conrad, O., Böhner, J., Kawohl, T., Kreft, H., Soria-Auza, R. W., Zimmermann, N. E., Linder, H. P., & Kessler, M. (2017). Climatologies at high resolution for the earth’s land surface areas. Scientific Data, 4, 170122.",
+          href: "https://doi.org/10.1038/sdata.2017.122",
+        },
+        {
+          citation:
+            "Karger, D. N., Conrad, O., Böhner, J., Kawohl, T., Kreft, H., Soria-Auza, R. W., Zimmermann, N. E., Linder, H. P., & Kessler, M. (2021). Climatologies at high resolution for the earth’s land surface areas. EnviDat.",
+          href: "https://doi.org/10.16904/envidat.228",
+        },
+      ],
+    },
     map: createMapConfig({
       assetId: "tmeanann",
       unit: "deg C",
@@ -252,7 +373,12 @@ export const Indicators: Indicator[] = [
     apps: ["environment-browser"],
     subtitle: "Annual precipitation sum.",
     description: [
-      "Precipitation represents the total annual precipitation for the selected climate period and scenario. It provides a broad measure of water input relevant for drought exposure, irrigation demand, and ecosystem water availability.",
+      "Precipitation shows the average yearly total of rain and snowfall, with snow expressed as its equivalent amount of liquid water, in millimetres (mm). One millimetre equals one litre of water per square metre: a value of 600 mm means an average annual input of 600 litres per square metre.",
+      "Higher values mean more precipitation over the year, but timing matters. A place with wet winters can still have dry summers, while rain near harvest can increase disease pressure. Some water runs off or drains away before vines can use it.",
+    ],
+    methodology: [
+      "Annual precipitation totals are summarised over the selected 30-year period; the value is a yearly average, not the total for all 30 years. Future values depend on the selected emissions scenario.",
+      "The map uses a continuous scale, with no fixed wet or dry suitability classes. Annual totals do not show the length of dry spells or rainfall intensity. Use the Dryness Index alongside this map to consider seasonal water supply together with water demand.",
     ],
     references: [],
     map: createMapConfig({
@@ -271,24 +397,35 @@ export const Indicators: Indicator[] = [
     apps: ["environment-browser"],
     subtitle: "Thermal growing conditions and ripening suitability.",
     description: [
-      "The Huglin Index (HI) is a bioclimatic indicator that describes the thermal growing conditions throughout the vegetation period in a wine region. It is primarily linked to vine phenology and development and plays a critical role in determining viticultural suitability.",
+      "The Huglin Index (HI) describes the heat available for grape growth and ripening from April to September in the Northern Hemisphere. It combines average and maximum daily temperatures above a 10 °C reference with an adjustment for day length.",
+      "Higher values mean more accumulated warmth and generally more scope for later-ripening varieties. For example, 1700 falls in the map's Cool class, while 2300 is Warm temperate. More heat is not automatically better: it can also speed ripening and make it harder to retain acidity.",
+      "The classes describe broad climatic conditions, not guaranteed suitability or wine quality. Variety, water supply, soils and vineyard management also matter. The map summarises the selected climate period and scenario, so individual vintages can be cooler or warmer.",
     ],
     methodology: [
-      "The Huglin Index is calculated over a 6-month period (typically 1 April to 30 September in the Northern Hemisphere) using the following formula:",
-      "HI = ((T - 10) + (Tmax - 10)) / 2 * d.",
-      "T = mean air temperature (deg C).",
-      "Tmax = maximum air temperature (deg C).",
-      "d = day-length coefficient (1.00 to 1.06 depending on latitude).",
-      " ",
-      "The HI categorises climatic conditions into classes ranging from very cool to very warm, indicating different suitability levels for grape varieties and ripening:",
-      "- 1200-1500 GDD (Very cool) - Only very early-ripening varieties are likely to reach maturity.",
-      "- 1500-1800 GDD (Cool) - Supports many early-ripening white and red varieties.",
-      "- 1800-2100 GDD (Temperate) - Later-ripening varieties such as Syrah can also mature.",
-      "- 2100-2400 GDD (Warm temperate) - Late-ripening and predominantly red varieties can reach full potential.",
-      "- 2400-2700 GDD (Warm) - Thermal potential exceeds needs for many varieties, with possible heat stress.",
-      "- 2700-3000 GDD (Very warm) - Typical of intertropical climates with very high heat availability.",
+      "Daily heat contributions are added from 1 April to 30 September, with a latitude-based day-length adjustment. The result is a seasonal heat sum, shown as GDD (degree-days) on this map, rather than a temperature in °C. Its calculation differs from the Winkler growing degree-day index.",
+      "Reading the map classes (each lower limit is included; each upper limit is excluded):",
+      "Below 1200 — Too cool: very limited heat for reliable ripening of most wine-grape varieties.",
+      "1200–1500 — Very cool: a short supply of heat, generally favouring very early-ripening varieties.",
+      "1500–1800 — Cool: more scope for early-ripening varieties; later varieties may struggle to ripen consistently.",
+      "1800–2100 — Temperate: moderate heat availability, allowing a broader range of ripening times.",
+      "2100–2400 — Warm temperate: greater heat availability, making later-ripening varieties more feasible.",
+      "2400–2700 — Warm: abundant heat; retaining acidity and avoiding excessively rapid ripening become more important.",
+      "2700–3000 — Very warm: very high heat availability, with greater challenges for varieties suited to cooler conditions.",
+      "3000 and above — Too hot: the map's highest heat class, signalling strong heat-related challenges. It is not an absolute limit beyond which vines cannot grow.",
+      "These are the classes used in Winemap. The extra splits at 1200 and 2700, and the label Too hot, extend the original six-class climatic classification. HI does not measure individual heatwaves or drought.",
     ],
-    references: [],
+    references: [
+      {
+        label:
+          "OIV (2012): Guidelines for vitiviniculture zoning — climate indices",
+        href: "https://www.oiv.int/node/3271",
+      },
+      {
+        label:
+          "Tonietto & Carbonneau (2004): A multicriteria climatic classification system for grape-growing regions worldwide",
+        href: "https://doi.org/10.1016/j.agrformet.2003.06.001",
+      },
+    ],
     map: createMapConfig({
       assetId: "huglin",
       unit: "GDD",
@@ -315,17 +452,30 @@ export const Indicators: Indicator[] = [
     apps: ["environment-browser"],
     subtitle: "Night-time temperature during ripening.",
     description: [
-      "The Cool Night Index (CNI) describes the minimum temperatures during the ripening phase of grapes. It is useful for evaluating sensory qualities such as aroma and polyphenol development.",
+      "The Cool Night Index (CNI) describes how cool nights are around grape ripening. For the Northern Hemisphere, it is the average of daily minimum temperatures in September, expressed in °C. A value of 13 °C means the daily low averages 13 °C; some nights will be warmer and others colder.",
+      "Lower values mean cooler nights, which can help grapes retain acidity and support colour and aroma development. Higher values mean warmer nights. The effect depends on the variety and daytime conditions, so cooler does not always mean better wine.",
     ],
     methodology: [
-      "The CNI is calculated as the average minimum temperature in September (Northern Hemisphere) or March (Southern Hemisphere), using daily minimum temperature data.",
-      "The CNI categorises climatic conditions into the following classes:",
-      "- Below 12 C (Very cool) - Very low night temperatures can be favorable for wine quality if thermal potential during the day is still sufficient for ripening.",
-      "- 12-14 C (Cool) - Warmer nights but still cool enough to have positive effects on grape colour and aroma.",
-      "- 14-18 C (Temperate) - Conditions become too warm for some early-ripening varieties.",
-      "- Above 18 C (Warm) - Higher risk of aroma loss and reduced color development for many varieties.",
+      "The standard index uses September in the Northern Hemisphere and March in the Southern Hemisphere as a common reference month. The map summarises these conditions for the selected climate period and scenario.",
+      "Reading the map classes (each lower limit is included; each upper limit is excluded):",
+      "Below 12 °C — Very cool: pronounced night-time cooling; sufficient daytime warmth is still needed for ripening.",
+      "12–14 °C — Cool: cool nights that can favour acidity retention and colour and aroma development.",
+      "14–18 °C — Temperate: milder nights, with less cooling during the ripening period.",
+      "18 °C and above — Warm: warm nights that can increase acid loss and limit colour development in some varieties.",
+      "This is neither the coldest night nor the difference between day and night temperatures. Grapes harvested before or after September may experience different ripening conditions from those represented by the index.",
     ],
-    references: [],
+    references: [
+      {
+        label:
+          "OIV (2012): Guidelines for vitiviniculture zoning — climate indices",
+        href: "https://www.oiv.int/node/3271",
+      },
+      {
+        label:
+          "Tonietto & Carbonneau (2004): A multicriteria climatic classification system for grape-growing regions worldwide",
+        href: "https://doi.org/10.1016/j.agrformet.2003.06.001",
+      },
+    ],
     map: createMapConfig({
       assetId: "cni",
       unit: "deg C",
@@ -348,23 +498,31 @@ export const Indicators: Indicator[] = [
     apps: ["environment-browser"],
     subtitle: "Soil water balance and drought pressure.",
     description: [
-      "The Dryness Index (DI) evaluates water availability for grapevines by combining precipitation, evapotranspiration, and soil water reserve assumptions. It helps characterise drought pressure and corresponding adaptation needs.",
+      "The Dryness Index (DI) estimates the balance between water supply and potential water use during the growing season. It combines an assumed starting soil water reserve with precipitation, then subtracts water potentially used by vines and lost through evaporation from the soil. Values are expressed in millimetres (mm).",
+      "Lower values mean drier conditions and greater potential water shortage. A negative value, such as −80 mm, means estimated water demand exceeds supply by 80 mm under the index's assumptions; it does not mean the soil contains a negative amount of water. Positive values indicate a remaining water balance.",
+      "DI helps compare drought pressure between regions and climate periods. It is not a measurement of soil moisture in a particular vineyard or an irrigation requirement: soil depth, rooting, rainfall timing and management affect the water vines actually receive.",
     ],
     methodology: [
-      "The Dryness Index (DI) is computed over a 6-month period and follows a water balance equation:",
-      "W = W0 + P - Tv - Es.",
-      "W = soil water reserve at the end of the period.",
-      "W0 = initial useful soil water reserve (often 200 mm).",
-      "P = precipitation.",
-      "Tv = potential vineyard transpiration.",
-      "Es = direct evaporation from soil.",
-      "The DI categorises climatic conditions into the following classes:",
-      "- Above 150 mm (Humid) - High water availability, sometimes beyond optimum for quality.",
-      "- 50-150 mm (Subhumid) - Low drought risk in general; but some varieties need drier conditions to produce optimum quality.",
-      "- -100 to 50 mm (Moderately dry) - Some dryness may occur, which can support quality through controlled stress.",
-      "- Below -100 mm (Very dry) - High drought stress risk, often requiring irrigation.",
+      "The standard method tracks the water balance from April to September in the Northern Hemisphere, starting with a useful soil water reserve of 200 mm. It accounts for rainfall, potential vine transpiration (water released through leaves) and soil evaporation. The end-of-season balance gives the index.",
+      "Reading the map classes (each lower limit is included; each upper limit is excluded):",
+      "Below −100 mm — Very dry: a large potential water deficit; water shortage can strongly constrain growth and ripening.",
+      "−100 to 50 mm — Moderately dry: conditions range from a water deficit to a small remaining balance. Some water stress is possible; its effects depend on timing and severity.",
+      "50–150 mm — Subhumid: a positive water balance, generally suggesting less seasonal drought pressure.",
+      "150 mm and above — Humid: a large remaining water balance. Water shortage is less likely under the model assumptions, but drainage and disease pressure may still matter.",
+      "The map represents the selected climate period and scenario, not the conditions in every year. Even a positive seasonal balance can hide a dry spell during a sensitive growth stage.",
     ],
-    references: [],
+    references: [
+      {
+        label:
+          "OIV (2012): Guidelines for vitiviniculture zoning — climate indices",
+        href: "https://www.oiv.int/node/3271",
+      },
+      {
+        label:
+          "Tonietto & Carbonneau (2004): A multicriteria climatic classification system for grape-growing regions worldwide",
+        href: "https://doi.org/10.1016/j.agrformet.2003.06.001",
+      },
+    ],
     map: createMapConfig({
       assetId: "di",
       unit: "mm",
@@ -699,14 +857,10 @@ export const Indicators: Indicator[] = [
     name: "Habitat Provision",
     category: "ecosystem-services",
     apps: ["environment-browser"],
-    subtitle:
-      "",
-    description: [
-    ],
-    methodology: [
-    ],
-    references: [
-    ],
+    subtitle: "",
+    description: [],
+    methodology: [],
+    references: [],
     map: createMapConfig({ assetId: "habitat_provision" }),
   },
   {
@@ -714,14 +868,10 @@ export const Indicators: Indicator[] = [
     name: "Local Water Recharge",
     category: "ecosystem-services",
     apps: ["environment-browser"],
-    subtitle:
-      "",
-    description: [
-    ],
-    methodology: [
-    ],
-    references: [
-    ],
+    subtitle: "",
+    description: [],
+    methodology: [],
+    references: [],
     map: createMapConfig({ assetId: "local_recharge" }),
   },
   {
@@ -729,14 +879,10 @@ export const Indicators: Indicator[] = [
     name: "Persistence of Vineyard Landscapes",
     category: "ecosystem-services",
     apps: ["environment-browser"],
-    subtitle:
-      "",
-    description: [
-    ],
-    methodology: [
-    ],
-    references: [
-    ],
+    subtitle: "",
+    description: [],
+    methodology: [],
+    references: [],
     map: createMapConfig({ assetId: "persistence_vineyard_landscape" }),
   },
   {
@@ -744,14 +890,158 @@ export const Indicators: Indicator[] = [
     name: "Plant available Soil Water",
     category: "ecosystem-services",
     apps: ["environment-browser"],
-    subtitle:
-      "",
-    description: [
-    ],
-    methodology: [
-    ],
-    references: [
-    ],
+    subtitle: "Water available for plant uptake in the upper metre of soil.",
+    metadata: {
+      created: "16 July 2026",
+      description: [
+        {
+          type: "paragraph",
+          content:
+            "Plant available soil water represents the amount of water available in soil for plant uptake. Higher values indicate a greater capacity to buffer dry periods. Lower values indicate less water available for plant uptake and may require additional water-management strategies.",
+        },
+      ],
+      rationale: [
+        {
+          type: "paragraph",
+          content:
+            "Prolonged dry periods can affect berry growth, sugar content and acidity, potentially reducing grape yield and quality. This indicator represents soil water availability within the upper 100 cm of soil across the Alpine Space Cooperation Area.",
+        },
+        {
+          type: "paragraph",
+          content:
+            "It identifies potential water supplies for grapevine uptake and areas more susceptible to water stress. Grapevine rooting depth varies with variety, soil conditions and vineyard management.",
+        },
+      ],
+      inputData: [
+        {
+          type: "paragraph",
+          content:
+            "Volumetric water datasets for field capacity and permanent wilting point are provided for different soil depth intervals (Turek et al., 2023).",
+        },
+        {
+          type: "list",
+          items: [
+            [
+              {
+                text: "Field capacity: ",
+                weight: "semibold",
+              },
+              {
+                text: "water retained in soil after excess water has drained away.",
+              },
+            ],
+            [
+              {
+                text: "Permanent wilting point: ",
+                weight: "semibold",
+              },
+              {
+                text: "soil water content at which plants can no longer extract sufficient water.",
+              },
+            ],
+          ],
+        },
+        {
+          type: "table",
+          caption: "Soil layers included in the calculation",
+          columns: ["Depth interval", "Layer thickness"],
+          rows: [
+            ["0–5 cm", "5 cm"],
+            ["5–15 cm", "10 cm"],
+            ["15–30 cm", "15 cm"],
+            ["30–60 cm", "30 cm"],
+            ["60–100 cm", "40 cm"],
+          ],
+        },
+      ],
+      calculationProcess: [
+        {
+          type: "paragraph",
+          content:
+            "The calculation is adapted from Gupta et al. (2023). For each soil layer, subtract the volumetric water content at permanent wilting point from that at field capacity, and multiply by the layer thickness.",
+        },
+        {
+          type: "equation",
+          expression: "PASWᵢ = z × (qFC − qWP)",
+          label: "Plant available soil water in layer i",
+          variables: [
+            {
+              symbol: "z",
+              meaning: "Soil layer thickness",
+            },
+            {
+              symbol: "qFC",
+              meaning: "Volumetric water content at field capacity",
+            },
+            {
+              symbol: "qWP",
+              meaning: "Volumetric water content at permanent wilting point",
+            },
+          ],
+        },
+        {
+          type: "equation",
+          expression: "z = zbottom − zupper",
+          label: "Soil layer thickness",
+          variables: [
+            {
+              symbol: "zbottom",
+              meaning: "Lower depth boundary of the layer",
+            },
+            {
+              symbol: "zupper",
+              meaning: "Upper depth boundary of the layer",
+            },
+          ],
+        },
+        {
+          type: "paragraph",
+          content:
+            "Calculate this difference separately for each depth interval, weight it by the corresponding layer thickness, and sum the results across all five layers. The calculated values are rescaled to a dimensionless index from 0 to 100 for display in WINEMAP.",
+        },
+      ],
+      unit: "Dimensionless index (0–100)",
+      keywords: [
+        "Water availability",
+        "Plant uptake",
+        "Viticulture",
+        "Adaptation",
+        "Drought",
+      ],
+      spatial: {
+        resolution: "100 m",
+        representation: "Grid",
+        scope: "Alpine Space Cooperation Area",
+        referenceSystem: "EPSG:3035",
+        extent: {
+          north: 3141475,
+          south: 2130375,
+          west: 3754140,
+          east: 4927040,
+          unit: "m",
+        },
+      },
+      contacts: [
+        {
+          organisation: "Universität Bayreuth",
+          address: "Universitätsstraße 30, 95447 Bayreuth, Germany",
+          email: "ecological.services@uni-bayreuth.de",
+          phone: "+49 (0)921 / 55-2252",
+        },
+      ],
+      references: [
+        {
+          citation:
+            "Gupta, S., Lehmann, P., Bickel, S., Bonetti, S., & Or, D. (2023). Global mapping of potential and climatic plant-available soil water. Journal of Advances in Modeling Earth Systems, 15, e2022MS003277.",
+          href: "https://doi.org/10.1029/2022MS003277",
+        },
+        {
+          citation:
+            "Turek, M. E., Poggio, L., Batjes, N. H., et al. (2023). Global mapping of volumetric water retention at 100, 330 and 15,000 cm suction using the WoSIS database. International Soil and Water Conservation Research, 11(2), 225–239.",
+          href: "https://doi.org/10.1016/j.iswcr.2022.08.001",
+        },
+      ],
+    },
     map: createMapConfig({ assetId: "plant_available_soil_water" }),
   },
   {
@@ -759,14 +1049,10 @@ export const Indicators: Indicator[] = [
     name: "Potential of Wine Production",
     category: "ecosystem-services",
     apps: ["environment-browser"],
-    subtitle:
-      "",
-    description: [
-    ],
-    methodology: [
-    ],
-    references: [
-    ],
+    subtitle: "",
+    description: [],
+    methodology: [],
+    references: [],
     map: createMapConfig({ assetId: "potential_of_wine_production" }),
   },
   {
@@ -774,14 +1060,118 @@ export const Indicators: Indicator[] = [
     name: "Proximity to Nature",
     category: "ecosystem-services",
     apps: ["environment-browser"],
-    subtitle:
-      "",
-    description: [
-    ],
-    methodology: [
-    ],
-    references: [
-    ],
+    subtitle: "Distance to natural and near-natural landscapes.",
+    metadata: {
+      created: "29 June 2026",
+      description: [
+        {
+          type: "paragraph",
+          content:
+            "The proximity to nature index represents the spatial distance to landscape areas that are more natural. Vineyards closer to these areas have greater potential access to ecosystem services associated with natural and semi-natural land cover.",
+        },
+        {
+          type: "list",
+          items: [
+            [
+              {
+                text: "Lower values: ",
+                weight: "semibold",
+              },
+              {
+                text: "closer to more natural areas, such as bogs, forests and natural grasslands.",
+              },
+            ],
+            [
+              {
+                text: "Higher values: ",
+                weight: "semibold",
+              },
+              {
+                text: "farther from these areas, for example in more intensive landscape settings.",
+              },
+            ],
+          ],
+        },
+      ],
+      rationale: [
+        {
+          type: "paragraph",
+          content:
+            "The influence of natural areas on vineyard landscapes depends strongly on distance. Benefits such as species dispersal, pollinator movement, pest regulation, microclimatic effects and water-related processes generally become less accessible as landscape patches become more isolated.",
+        },
+        {
+          type: "paragraph",
+          content:
+            "The index identifies vineyards within easier reach of less modified landscapes, as well as vineyards where greater distance may reduce access to nearby ecosystem service benefits.",
+        },
+      ],
+      inputData: [
+        {
+          type: "paragraph",
+          content:
+            "The natural and close-to-natural classes of naturalness, derived from land-use/land-cover maps of the European Alps Macro Region and the LUISA base map (Marsoner et al., 2023; European Commission, Joint Research Centre, 2021). The naturalness calculation was adapted from Paracchini and Capitani (2011).",
+        },
+      ],
+      calculationProcess: [
+        {
+          type: "list",
+          ordered: true,
+          items: [
+            "Use the 10 m naturalness map of the Alpine Space Cooperation Area to identify areas with lower degrees of human modification.",
+            "Select the natural and close-to-natural classes using the classification of Paracchini and Capitani (2011) as source features for distance accumulation.",
+            "For each 10 m cell, calculate the accumulated distance to the nearest less human-modified area.",
+            "Resample the 10 m result to a 100 m grid using mean aggregation.",
+            "Rescale the calculated values to a dimensionless index from 0 to 100 for display in WINEMAP.",
+          ],
+        },
+      ],
+      unit: "Dimensionless index (0–100)",
+      keywords: [
+        "Ecosystem services",
+        "Distance to nature",
+        "Naturalness",
+        "Hemeroby",
+        "Viticultural landscapes",
+      ],
+      spatial: {
+        resolution: "100 m",
+        representation: "Grid",
+        scope: "Alpine Space Cooperation Area",
+        referenceSystem: "EPSG:3035",
+        extent: {
+          north: 3079275,
+          south: 2209275,
+          west: 3802340,
+          east: 4910340,
+          unit: "m",
+        },
+      },
+      contacts: [
+        {
+          organisation: "Universität Bayreuth",
+          address: "Universitätsstraße 30, 95447 Bayreuth, Germany",
+          email: "ecological.services@uni-bayreuth.de",
+          phone: "+49 (0)921 / 55-2252",
+        },
+      ],
+      references: [
+        {
+          citation:
+            "European Commission, Joint Research Centre. (2021). The LUISA Base Map 2018: A Geospatial Data Fusion Approach to Increase the Detail of European Land Use/Land Cover Data. Publications Office.",
+          href: "https://doi.org/10.2760/503006",
+        },
+        {
+          citation:
+            "Marsoner, T., Simion, H., Giombini, V., Egarter Vigl, L., & Candiago, S. (2023). A Detailed Land Use/Land Cover Map for the European Alps Macro Region. Scientific Data, 10(1), 468.",
+          href: "https://doi.org/10.1038/s41597-023-02344-3",
+        },
+        {
+          citation:
+            "Paracchini, L., & Capitani, C. (2011). Implementation of a EU Wide Indicator for the Rural-Agrarian Landscape: In Support of COM(2006) 508 “Development of Agri-Environmental Indicators for Monitoring the Integration of Environmental Concerns into the Common Agricultural Policy”. Publications Office.",
+          href: "https://doi.org/10.2788/26827",
+        },
+      ],
+    },
     map: createMapConfig({ assetId: "proximity_to_nature" }),
   },
   {
@@ -789,14 +1179,10 @@ export const Indicators: Indicator[] = [
     name: "Recreation Flow",
     category: "ecosystem-services",
     apps: ["environment-browser"],
-    subtitle:
-      "",
-    description: [
-    ],
-    methodology: [
-    ],
-    references: [
-    ],
+    subtitle: "",
+    description: [],
+    methodology: [],
+    references: [],
     map: createMapConfig({ assetId: "recreation_flow" }),
   },
 ];

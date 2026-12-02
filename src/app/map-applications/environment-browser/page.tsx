@@ -39,6 +39,8 @@ import { BASEMAPS } from "@/content/maps/basemaps";
 import { BOUNDARY_OVERLAYS, boundaryCasingId } from "@/content/maps/boundaries";
 import { RAMPS, type RampKey } from "@/content/maps/color-ramps";
 
+import { IndicatorMetadataDetails } from "@/components/IndicatorMetadata";
+import controlStyles from "@/components/maps/MapActions.module.css";
 import {
   MapApplicationHelp,
   MapApplicationHelpButton,
@@ -55,7 +57,6 @@ import styles from "@/styles/Home.module.css";
 import { resolveClimateChoice } from "./climate-options";
 import { ClimateSettings } from "./ClimateSettings";
 import layerStyles from "./layers.module.css";
-import controlStyles from "@/components/maps/MapActions.module.css";
 import { LocationReportPanel } from "./report/LocationReportPanel";
 import { buildSamplingTargets, sampleLocation } from "./report/sample-location";
 import type { ReportLocation } from "./report/types";
@@ -965,13 +966,19 @@ export default function EnvironmentBrowserPage() {
                 ) : null}
               </div>
 
+              {selectedInfo.metadata && (
+                <IndicatorMetadataDetails
+                  metadata={selectedInfo.metadata}
+                  compact
+                />
+              )}
               <dl className={styles.detailGrid}>
                 <div className={styles.detailItem}>
                   <dt>
                     <Navigation2 className="h-4 w-4" />
                     <span>Description</span>
                   </dt>
-                  <dd>{selectedInfo.description.join(" ")}</dd>
+                  <dd>{selectedInfo.description?.join(" ")}</dd>
                 </div>
                 <div className={styles.detailItem}>
                   <dt>
@@ -983,7 +990,7 @@ export default function EnvironmentBrowserPage() {
                       href={getIndicatorGlossaryHref(selectedInfo.id)}
                       className={styles.detailLink}
                     >
-                      View definition
+                      Full definition and references
                     </Link>
                   </dd>
                 </div>

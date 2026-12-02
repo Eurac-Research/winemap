@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 
 import { createPageMetadata } from "@/lib/seo";
+import { IndicatorMetadataDetails } from "@/components/IndicatorMetadata";
 
 const CATEGORY_ORDER: IndicatorCategory[] = [
   "climate",
@@ -226,7 +227,7 @@ function ExpandableIndicatorSection({
 }
 
 function IndicatorArticle({ indicator }: { indicator: Indicator }) {
-  const descriptions = indicator.description.filter((paragraph) =>
+  const descriptions = (indicator.description ?? []).filter((paragraph) =>
     paragraph.trim(),
   );
   const references = indicator.references?.filter((reference) =>
@@ -252,12 +253,18 @@ function IndicatorArticle({ indicator }: { indicator: Indicator }) {
           ) : null}
         </div>
 
-        {indicator.map?.unit ? (
+        {!indicator.metadata && indicator.map?.unit ? (
           <div className="rounded border border-[color:var(--border)] px-3 py-2 app-caption">
             Unit: {indicator.map.unit}
           </div>
         ) : null}
       </div>
+
+      {indicator.metadata && (
+        <div className="mt-6 max-w-3xl">
+          <IndicatorMetadataDetails metadata={indicator.metadata} />
+        </div>
+      )}
 
       {descriptions.length ? (
         <section className="mt-6">
