@@ -49,6 +49,10 @@ import { MapLayerControl } from "@/components/maps/MapLayerControl";
 import { MapLibreBoundaryLayers } from "@/components/maps/MapLibreBoundaryLayers";
 import MapPlaceSearch from "@/components/maps/MapPlaceSearch";
 import { VerticalLegend } from "@/components/maps/VerticalLegend";
+import {
+  VineyardLayer,
+  vineyardOverlay,
+} from "@/components/maps/VineyardLayer";
 import { PdoMapLayout } from "@/components/pdo-app/PdoMapLayout";
 import { PdoSidebarShell } from "@/components/pdo-app/PdoSidebarShell";
 import RespondLogo from "@/components/ui/RespondLogo";
@@ -680,6 +684,7 @@ export default function EnvironmentBrowserPage() {
         }}
         onError={() => setLoadError("Unable to load the selected layer.")}
       >
+        <VineyardLayer visible={visibleBoundaryIds.includes("vineyards")} />
         <MapLibreBoundaryLayers
           overlays={BOUNDARY_OVERLAYS}
           visibleIds={visibleBoundaryIds}
@@ -808,7 +813,10 @@ export default function EnvironmentBrowserPage() {
               setSelectedBasemapId(id);
             }}
             referenceAreas={{
-              overlays: BOUNDARY_OVERLAYS,
+              overlays: [
+                ...BOUNDARY_OVERLAYS,
+                vineyardOverlay(viewState.zoom, visibleBoundaryIds),
+              ],
               visibleIds: visibleBoundaryIds,
               onVisibilityChange: (id, visible) => {
                 setVisibleBoundaryIds((current) =>

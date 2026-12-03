@@ -1,11 +1,17 @@
 "use client";
 
+import { useId } from "react";
 import type { BoundaryOverlay } from "@/content/maps/boundaries";
 
 import styles from "./MapLayerControl.module.css";
 
+export type ReferenceOverlay = Pick<BoundaryOverlay, "id" | "label"> & {
+  disabled?: boolean;
+  disabledHint?: string;
+};
+
 type Props = {
-  overlays: readonly BoundaryOverlay[];
+  overlays: readonly ReferenceOverlay[];
   visibleIds: readonly string[];
   onVisibilityChange: (id: string, visible: boolean) => void;
 };
@@ -15,14 +21,24 @@ export function BoundaryOverlayControl({
   visibleIds,
   onVisibilityChange,
 }: Props) {
+  const hintId = useId();
   return (
     <fieldset className={styles.references}>
       <legend>Reference Areas</legend>
       <div className={styles.referenceList}>
         {overlays.map((overlay) => (
-          <label key={overlay.id} className={styles.reference}>
+          <label
+            key={overlay.id}
+            className={styles.reference}
+            aria-disabled={overlay.disabled}
+            tabIndex={overlay.disabled ? 0 : undefined}
+            aria-describedby={
+              overlay.disabledHint ? `${hintId}-${overlay.id}` : undefined
+            }
+          >
             <input
               type="checkbox"
+              disabled={overlay.disabled}
               checked={visibleIds.includes(overlay.id)}
               onChange={(event) =>
                 onVisibilityChange(overlay.id, event.target.checked)
@@ -51,6 +67,15 @@ export function BoundaryOverlayControl({
               />
             </svg> */}
             <span>{overlay.label}</span>
+            {overlay.disabledHint && (
+              <span
+                role="tooltip"
+                id={`${hintId}-${overlay.id}`}
+                className={styles.referenceHint}
+              >
+                {overlay.disabledHint}
+              </span>
+            )}
           </label>
         ))}
       </div>

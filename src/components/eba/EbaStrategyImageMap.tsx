@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import type { EbaCategory } from "@/content/eba/catalogue";
 import { ArrowRight } from "lucide-react";
 
 import { cn } from "@/lib/utils";
@@ -8,7 +9,7 @@ export type EbaStrategyImageMarker = {
   id: string;
   title: string;
   href: string;
-  category?: string;
+  category?: EbaCategory;
   fieldOfAction?: string;
   spatialScale?: string;
   summary?: string;
@@ -24,6 +25,13 @@ type EbaStrategyImageMapProps = {
   imageAlt: string;
   markers: EbaStrategyImageMarker[];
   className?: string;
+};
+
+const categoryColors: Record<EbaCategory, string> = {
+  "Soil and ground cover management": "#71350f",
+  "Water management": "#2563eb",
+  "Vineyard design and management": "#dc2626",
+  "Landscape elements": "#16a34a",
 };
 
 const tooltipSideClasses: Record<
@@ -94,7 +102,14 @@ export function EbaStrategyImageMap({
               }}
             >
               <span className="eba-marker-ring absolute h-9 w-9 rounded-full border-2 border-white shadow-[0_0_0_4px_rgba(255,255,255,0.18)]" />
-              <span className="relative h-6 w-6 rounded-full bg-[color:var(--accent)] shadow-[0_8px_18px_rgba(0,0,0,0.28)]" />
+              <span
+                className="relative h-6 w-6 rounded-full shadow-[0_8px_18px_rgba(0,0,0,0.28)]"
+                style={{
+                  backgroundColor: marker.category
+                    ? categoryColors[marker.category]
+                    : "var(--accent)",
+                }}
+              />
 
               <span
                 id={tooltipId}
