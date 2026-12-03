@@ -2377,7 +2377,7 @@ export const Indicators: Indicator[] = [
     id: "proximity-to-nature",
     name: "Proximity to Nature",
     category: "ecosystem-services",
-    apps: ["environment-browser"],
+    apps: [],
     subtitle: "Distance to natural and near-natural landscapes.",
     metadata: {
       creationNote: "RESPOnD",
