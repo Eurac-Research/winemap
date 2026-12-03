@@ -1,10 +1,12 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
-import type { BoundaryOverlay } from "@/content/maps/boundaries";
 import { Layers, X } from "lucide-react";
 
-import { BoundaryOverlayControl } from "./BoundaryOverlayControl";
+import {
+  BoundaryOverlayControl,
+  type ReferenceOverlay,
+} from "./BoundaryOverlayControl";
 import styles from "./MapLayerControl.module.css";
 
 export type BasemapChoice = {
@@ -20,7 +22,7 @@ type Props = {
   onBasemapChange: (id: string) => void;
   /** Omit this configuration in applications without reference areas. */
   referenceAreas?: {
-    overlays: readonly BoundaryOverlay[];
+    overlays: readonly ReferenceOverlay[];
     visibleIds: readonly string[];
     onVisibilityChange: (id: string, visible: boolean) => void;
   };

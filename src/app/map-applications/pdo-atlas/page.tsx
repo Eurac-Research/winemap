@@ -22,6 +22,10 @@ import { MapLayerControl } from "@/components/maps/MapLayerControl";
 import { MapLibreBoundaryLayers } from "@/components/maps/MapLibreBoundaryLayers";
 import MapPlaceSearch from "@/components/maps/MapPlaceSearch";
 import {
+  VineyardLayer,
+  vineyardOverlay,
+} from "@/components/maps/VineyardLayer";
+import {
   DetailFieldList,
   type DetailField,
 } from "@/components/pdo-app/DetailFieldList";
@@ -683,6 +687,7 @@ export default function PdoExplorerPage() {
           visibleIds={visiblePdoIds}
           selectedId={selectedPdoId}
         />
+        <VineyardLayer visible={visibleBoundaryIds.includes("vineyards")} />
         <MapLibreBoundaryLayers
           overlays={BOUNDARY_OVERLAYS}
           visibleIds={visibleBoundaryIds}
@@ -717,7 +722,10 @@ export default function PdoExplorerPage() {
               setSelectedBasemapId(id);
             }}
             referenceAreas={{
-              overlays: BOUNDARY_OVERLAYS,
+              overlays: [
+                ...BOUNDARY_OVERLAYS,
+                vineyardOverlay(viewState.zoom, visibleBoundaryIds),
+              ],
               visibleIds: visibleBoundaryIds,
               onVisibilityChange: (id, visible) =>
                 setVisibleBoundaryIds((current) =>
