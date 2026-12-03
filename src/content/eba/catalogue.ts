@@ -78,6 +78,7 @@ export const ebaStrategies: EbaStrategy[] = [
     summary:
       "Agroforestry combines grape production with trees and shrubs to create diverse, multifunctional farming systems that strengthen ecosystem functions while providing environmental and economic benefits.",
     filename: "Agroforestry.pdf",
+    mapPosition: { x: 10, y: 27, tooltipSide: "left" },
   },
   {
     id: "6",
@@ -88,6 +89,7 @@ export const ebaStrategies: EbaStrategy[] = [
     summary:
       "Canopy and pruning management maintain a balanced vine structure that supports healthy grape production and improves resilience to changing climatic conditions by regulating canopy density, shoot growth, and fruit exposure.",
     filename: "Canopy management.pdf",
+    mapPosition: { x: 25, y: 75, tooltipSide: "left" },
   },
   {
     id: "7",
@@ -98,6 +100,7 @@ export const ebaStrategies: EbaStrategy[] = [
     summary:
       "Managing grapevine diversity strengthens vineyard resilience by matching grape varieties and rootstocks with local environmental conditions and production objectives.",
     filename: "Grapevine diversity.pdf",
+    mapPosition: { x: 60, y: 65, tooltipSide: "left" },
   },
   {
     id: "8",
@@ -108,6 +111,7 @@ export const ebaStrategies: EbaStrategy[] = [
     summary:
       "Integrating livestock into vineyard management controls vegetation through a nature-based approach while supporting ecological processes and reducing the need for mechanical or chemical interventions.",
     filename: "Livestock grazing.pdf",
+    mapPosition: { x: 20, y: 60, tooltipSide: "left" },
   },
   {
     id: "9",
@@ -129,6 +133,7 @@ export const ebaStrategies: EbaStrategy[] = [
     summary:
       "Woody landscape elements such as hedges, tree lines, isolated trees, shrubs, and small woodland patches add structure and diversity to vineyard landscapes while strengthening resilience to environmental pressures.",
     filename: "Woody landscape elements.pdf",
+    mapPosition: { x: 55, y: 40, tooltipSide: "left" },
   },
   {
     id: "11",
@@ -139,6 +144,7 @@ export const ebaStrategies: EbaStrategy[] = [
     summary:
       "Creating ecological niches within and around vineyards restores food, nesting, shelter, and overwintering resources for beneficial organisms and supports a wider range of species throughout the year.",
     filename: "Habitats for beneficial species.pdf",
+    mapPosition: { x: 60, y: 90, tooltipSide: "left" },
   },
   {
     id: "12",
@@ -171,6 +177,7 @@ export const ebaStrategies: EbaStrategy[] = [
     summary:
       "Rainwater infiltration and soil water retention slow runoff and allow water to infiltrate into the soil, storing moisture within the vineyard for vines to access during dry periods.",
     filename: "Rainwater infiltration.pdf",
+    mapPosition: { x: 90, y: 80, tooltipSide: "left" },
   },
   {
     id: "15",
@@ -181,6 +188,7 @@ export const ebaStrategies: EbaStrategy[] = [
     summary:
       "Ecological waterways and vegetated runoff management restore natural drainage features so that water is slowed, filtered, and gradually absorbed instead of rapidly leaving the catchment.",
     filename: "Restoration of Waterways and drainage networks.pdf",
+    mapPosition: { x: 5, y: 15, tooltipSide: "left" },
   },
 ];
 
