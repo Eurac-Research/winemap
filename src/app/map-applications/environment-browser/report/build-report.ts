@@ -1,9 +1,16 @@
 import type { Indicator } from "@/content/indicators";
 
-import type { LocationSample } from "./types";
+import type { LocationReportSamples, LocationSample } from "./types";
 
 export function chartDomain(
-  indicator: Indicator,
+  indicator: {
+    map?: Partial<
+      Pick<
+        NonNullable<Indicator["map"]>,
+        "unit" | "displayRange" | "classifications"
+      >
+    >;
+  },
   samples: readonly LocationSample[],
 ) {
   const values = samples.flatMap((sample) =>
@@ -48,4 +55,71 @@ export function sampleStatus(
   if (sample.status === "outside-coverage") return "Outside coverage";
   if (sample.status === "error") return "Unable to load";
   return "No data";
+}
+
+/** Shared display order for the panel and exported document. */
+export const REPORT_CATEGORY_ORDER = [
+  "topography",
+  "climate",
+  "ecosystem-conditions",
+  "ecosystem-services",
+] as const;
+
+export type PdfIndicator = {
+  id: string;
+  name: string;
+  map: Partial<
+    Pick<
+      NonNullable<Indicator["map"]>,
+      "unit" | "displayRange" | "classifications"
+    >
+  >;
+  samples: LocationSample[];
+};
+
+export const locationReportTitle = (name = "") =>
+  name.trim() ? `Location report · ${name.trim()}` : "Location report";
+
+export type PdfReportModel = {
+  locationName: string;
+  location: LocationReportSamples["location"];
+  sections: {
+    category: (typeof REPORT_CATEGORY_ORDER)[number];
+    indicators: PdfIndicator[];
+  }[];
+};
+
+/** Freeze the completed values and their display settings before asynchronous rendering. */
+export function buildPdfModel(
+  report: LocationReportSamples,
+  indicators: readonly Indicator[],
+  locationName = "",
+): PdfReportModel {
+  return structuredClone({
+    locationName: locationName.trim(),
+    location: report.location,
+    sections: REPORT_CATEGORY_ORDER.flatMap((category) => {
+      const included = indicators
+        .filter((indicator) => indicator.category === category)
+        .flatMap((indicator) => {
+          const samples = report.samples.filter(
+            (sample) => sample.indicatorId === indicator.id,
+          );
+          if (!samples.length) return [];
+          return [
+            {
+              id: indicator.id,
+              name: indicator.id === "dem" ? "Elevation" : indicator.name,
+              map: {
+                unit: indicator.map?.unit,
+                displayRange: indicator.map?.displayRange,
+                classifications: indicator.map?.classifications,
+              },
+              samples,
+            },
+          ];
+        });
+      return included.length ? [{ category, indicators: included }] : [];
+    }),
+  });
 }

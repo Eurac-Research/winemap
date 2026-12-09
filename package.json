@@ -20,6 +20,7 @@
     "@radix-ui/react-navigation-menu": "^1.2.14",
     "@radix-ui/react-select": "^2.2.6",
     "@radix-ui/react-slot": "^1.2.4",
+    "@react-pdf/renderer": "^4.9.2",
     "@turf/bbox": "^7.3.3",
     "antd": "^6.1.4",
     "baseline-browser-mapping": "^2.9.19",

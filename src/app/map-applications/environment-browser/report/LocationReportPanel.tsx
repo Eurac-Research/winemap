@@ -3,12 +3,14 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { getIndicatorsWithMapByApp } from "@/content/indicators";
 
+import { locationReportTitle } from "./build-report";
 import styles from "./report.module.css";
 import { ReportContent } from "./ReportContent";
 import { ReportSettings } from "./ReportSettings";
 import { buildSamplingTargets } from "./sample-location";
 import type { ReportLocation, ReportSelection } from "./types";
 import { useLocationReport } from "./useLocationReport";
+import { useReportPdfExport } from "./useReportPdfExport";
 
 const indicators = getIndicatorsWithMapByApp("environment-browser");
 
@@ -25,8 +27,15 @@ export function LocationReportPanel({
     indicatorIds: indicators.map((indicator) => indicator.id),
   }));
   const [retry, setRetry] = useState(0);
+  const locationKey = location
+    ? `${location.latitude},${location.longitude}`
+    : "";
+  const [namedLocation, setNamedLocation] = useState({ key: "", name: "" });
+  const locationName =
+    namedLocation.key === locationKey ? namedLocation.name : "";
   const closeRef = useRef<HTMLButtonElement>(null);
   const report = useLocationReport(open ? location : null, selection, retry);
+  const pdfExport = useReportPdfExport();
   const targets = useMemo(
     () => buildSamplingTargets(indicators, selection),
     [selection],
@@ -70,6 +79,19 @@ export function LocationReportPanel({
           </button>
         </div>
         <p className={styles.muted}>Click the map to update the location.</p>
+        <label className={styles.locationName}>
+          Location name (optional)
+          <input
+            type="text"
+            value={locationName}
+            maxLength={100}
+            disabled={!location}
+            placeholder="e.g. South vineyard"
+            onChange={(event) =>
+              setNamedLocation({ key: locationKey, name: event.target.value })
+            }
+          />
+        </label>
         <div>
           <ReportSettings
             indicators={indicators}
@@ -100,7 +122,59 @@ export function LocationReportPanel({
       <div className={styles.body}>
         <div className={styles.reportHeading}>
           <p className={styles.eyebrow}>WINEMAP Explorer</p>
-          <h2 id="location-report-title">Location report</h2>
+          <div className={styles.settingsHeader}>
+            <h2 id="location-report-title">
+              {locationReportTitle(locationName)}
+            </h2>
+            <button
+              type="button"
+              disabled={
+                report.status !== "complete" ||
+                !report.report?.samples.length ||
+                pdfExport.exporting
+              }
+              aria-busy={pdfExport.exporting}
+              onClick={() => {
+                if (report.status === "complete" && report.report) {
+                  void pdfExport.exportPdf(
+                    report.report,
+                    indicators,
+                    locationName,
+                  );
+                }
+              }}
+            >
+              {pdfExport.exporting ? "Creating PDF…" : "Open PDF"}
+            </button>
+          </div>
+          {pdfExport.error && (
+            <p role="alert" className={styles.muted}>
+              {pdfExport.error}
+            </p>
+          )}
+          {pdfExport.result &&
+            pdfExport.result.report === report.report &&
+            pdfExport.result.locationName === locationName.trim() && (
+              <p role="status" className={styles.pdfLinks}>
+                PDF ready.{" "}
+                <a
+                  href={pdfExport.result.url}
+                  onClick={() => pdfExport.retainUrl(pdfExport.result!.url)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Open PDF
+                </a>
+                {" · "}
+                <a
+                  href={pdfExport.result.url}
+                  onClick={() => pdfExport.retainUrl(pdfExport.result!.url)}
+                  download="winemap-location-report.pdf"
+                >
+                  Download PDF
+                </a>
+              </p>
+            )}
           <p className={styles.muted}>
             {location
               ? `${location.latitude.toFixed(5)}°, ${location.longitude.toFixed(5)}°`

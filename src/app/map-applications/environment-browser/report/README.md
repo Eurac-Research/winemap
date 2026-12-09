@@ -8,7 +8,23 @@ horizontal bar chart. Climate figures show values, absolute baseline differences
 and labeled class bands. Loading and missing-data states appear in the charts,
 with accessible SVG descriptions; no repeated value tables are shown. On mobile the panel
 occupies the bottom of the screen, leaving the map available above it.
-PDF export is a subsequent stage. Other map applications do not import this module.
+After sampling finishes, **Open PDF** generates a PDF locally and opens it in a
+new tab. Explicit open/download links are also available if automatic opening is
+blocked. Other map applications do not import this module.
+
+The PDF contains indicator values and charts in the panel's section order, with
+units, classification bands and missing-data labels. Latitude and longitude appear
+below the title with five decimal places. An optional location name appears in
+both the panel title and PDF title. Names apply to the selected coordinates and
+are captured with the values at export time; editing the name does not resample
+the data. Scenario/period labels only
+identify climate bars; there are no timestamps, indicator
+descriptions, source links or methodology sections. Export snapshots the completed
+report, so moving to another location does not change an export in progress.
+The renderer is loaded on demand, and the bundled Noto Sans fonts are licensed
+under the SIL Open Font License (see `public/fonts/noto-sans/LICENSE`).
+PDF URLs stay valid while their preview tabs are open; URLs used by fallback
+links are retained until the originating page unloads.
 
 ## Usage
 
@@ -65,3 +81,7 @@ error samples; consumers should display those and allow retrying.
 Run `node --experimental-strip-types --test scripts/test-location-sampling.mjs`
 with Node 22.18+ (tested with Node 24). Tests use controlled readers; they do not
 download production rasters. Run TypeScript and ESLint checks as usual.
+
+PDF model and rendering checks (Node 24+) run with:
+`node --experimental-strip-types --test scripts/test-location-pdf.mjs`.
+Set `PDF_TEST_OUTPUT` to an output PDF path to inspect the rendered fixture.

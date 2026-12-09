@@ -5,7 +5,11 @@ import {
 } from "@/content/indicators";
 import { Compass, Mountain, Sun, TrendingUp } from "lucide-react";
 
-import { formatReportValue, sampleStatus } from "./build-report";
+import {
+  formatReportValue,
+  REPORT_CATEGORY_ORDER,
+  sampleStatus,
+} from "./build-report";
 import { EcosystemChart } from "./EcosystemChart";
 import styles from "./report.module.css";
 import { ReportCharts } from "./ReportCharts";
@@ -17,12 +21,6 @@ const terrainIcons = {
   slope: TrendingUp,
   "solar-radiation": Sun,
 };
-const categoryOrder = [
-  "topography",
-  "climate",
-  "ecosystem-conditions",
-  "ecosystem-services",
-] as const;
 
 export function ReportContent({
   indicators,
@@ -42,7 +40,7 @@ export function ReportContent({
     );
   return (
     <div>
-      {categoryOrder.map((category) => {
+      {REPORT_CATEGORY_ORDER.map((category) => {
         const included = indicators.filter(
           (item) =>
             item.category === category &&
