@@ -8,26 +8,9 @@ import type {
   GeoJsonProperties,
   Geometry,
 } from "@/types/geojson";
-import type { VulnerabilityRecord } from "./useVulnerabilityData";
+import type { PDORecord } from "./pdo-profile";
 
-export interface PDORecord {
-  vulnerability?: Omit<VulnerabilityRecord, "PDOid"> | null;
-  country: string;
-  pdoid: string;
-  pdoname: string;
-  registration: string | null;
-  category: string;
-  varietiesOiv: string | null;
-  varieties: string | null;
-  "max-yield-hl": number | null;
-  "max-yield-kg": number | null;
-  "min-planting-density": number | null;
-  irrigation: string | null;
-  amendment: string;
-  pdoinfo: string;
-  munic: string;
-  "begin-lifes": string;
-}
+export type { PDORecord } from "./pdo-profile";
 
 export type PdoPointFeature = Feature<
   Geometry,

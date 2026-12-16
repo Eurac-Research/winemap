@@ -139,8 +139,7 @@
 .sidebarShell {
   display: flex;
   flex-direction: column;
-  height: 100%;
-  min-height: 0;
+  min-height: 100%;
 }
 
 .interactiveBox {
@@ -756,9 +755,7 @@
 }
 
 .sidebarBody {
-  flex: 1 1 auto;
-  min-height: 0;
-  overflow-y: auto;
+  flex: 1 0 auto;
   padding: 22px 24px 28px;
 }
 

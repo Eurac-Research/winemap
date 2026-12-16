@@ -1,7 +1,6 @@
 "use client";
 
 import { Suspense, useCallback, useMemo, useRef, useState } from "react";
-import Image from "next/image";
 import { getMapApplicationByHref } from "@/content/map-applications";
 import { BASEMAPS } from "@/content/maps/basemaps";
 import { BOUNDARY_OVERLAYS } from "@/content/maps/boundaries";
@@ -25,10 +24,7 @@ import {
   VineyardLayer,
   vineyardOverlay,
 } from "@/components/maps/VineyardLayer";
-import {
-  DetailFieldList,
-  type DetailField,
-} from "@/components/pdo-app/DetailFieldList";
+import { buildPdoProfile } from "@/components/pdo-app/pdo-profile";
 import {
   PdoFilterPanel,
   type FilterFieldConfig,
@@ -36,6 +32,7 @@ import {
 import { PdoLayers } from "@/components/pdo-app/PdoLayers";
 import { PdoMapHoverTooltip } from "@/components/pdo-app/PdoMapHoverTooltip";
 import { PdoMapLayout } from "@/components/pdo-app/PdoMapLayout";
+import { PdoProfile } from "@/components/pdo-app/PdoProfile";
 import { PdoResultsList } from "@/components/pdo-app/PdoResultsList";
 import { PdoSidebarShell } from "@/components/pdo-app/PdoSidebarShell";
 import { usePdoAreas } from "@/components/pdo-app/usePdoAreas";
@@ -45,19 +42,6 @@ import "maplibre-gl/dist/maplibre-gl.css";
 
 import { usePdoMapHover } from "@/components/pdo-app/usePdoMapHover";
 import styles from "@/styles/Home.module.css";
-import amendmentIcon from "@/public/icons/Amendment-outline.svg";
-import categoryIcon from "@/public/icons/Category.svg";
-import countryIcon from "@/public/icons/CountryName-outline.svg";
-import infoIcon from "@/public/icons/Information-outline.svg";
-import irrigationIcon from "@/public/icons/Irrigation-outline.svg";
-import municIcon from "@/public/icons/Municipalities-outline.svg";
-import pdoIcon from "@/public/icons/PDOid.svg";
-import densityIcon from "@/public/icons/Planting-density-2-outline.svg";
-import registrationIcon from "@/public/icons/Registration-outline.svg";
-import varietiesOIVIcon from "@/public/icons/Varieties-OIV-outline.svg";
-import varietiesOtherIcon from "@/public/icons/Varieties-others-outline.svg";
-import yieldHlIcon from "@/public/icons/Yield-hl-3-outline.svg";
-import yieldKgIcon from "@/public/icons/Yield-kg-1-outline.svg";
 
 interface FilterState {
   pdoName?: string;
@@ -493,73 +477,9 @@ export default function PdoExplorerPage() {
   );
 
   const filtersDisabled = isLoadingData || !!loadError;
-  const detailFields: DetailField[] = selectedPdo
-    ? [
-        { label: "Country", value: selectedPdo.country, icon: countryIcon },
-        { label: "PDO ID", value: selectedPdo.pdoid, icon: pdoIcon },
-        { label: "PDO name", value: selectedPdo.pdoname, icon: pdoIcon },
-        {
-          label: "Registration",
-          value: selectedPdo.registration,
-          icon: registrationIcon,
-        },
-        { label: "Category", value: selectedPdo.category, icon: categoryIcon },
-        {
-          label: "Varieties OIV",
-          value: selectedPdo.varietiesOiv?.replaceAll("/", ", ") ?? null,
-          icon: varietiesOIVIcon,
-        },
-        {
-          label: "Varieties",
-          value: selectedPdo.varieties?.replaceAll("/", ", ") ?? null,
-          icon: varietiesOtherIcon,
-        },
-        {
-          label: "Max yield (hl)",
-          value:
-            selectedPdo["max-yield-hl"] != null
-              ? `${selectedPdo["max-yield-hl"]} hl`
-              : null,
-          icon: yieldHlIcon,
-        },
-        {
-          label: "Max yield (kg)",
-          value:
-            selectedPdo["max-yield-kg"] != null
-              ? `${selectedPdo["max-yield-kg"]} kg`
-              : null,
-          icon: yieldKgIcon,
-        },
-        {
-          label: "Min planting density",
-          value:
-            selectedPdo["min-planting-density"] != null
-              ? `${selectedPdo["min-planting-density"]} vine stocks/ha`
-              : null,
-          icon: densityIcon,
-        },
-        {
-          label: "Irrigation",
-          value: selectedPdo.irrigation,
-          icon: irrigationIcon,
-        },
-        {
-          label: "Amendment",
-          value: selectedPdo.amendment,
-          icon: amendmentIcon,
-        },
-        {
-          label: "Municipalities",
-          value: selectedPdo.munic.replaceAll("/", ", "),
-          icon: municIcon,
-        },
-        {
-          label: "Begin LIFES",
-          value: selectedPdo["begin-lifes"],
-          icon: infoIcon,
-        },
-      ]
-    : [];
+  const profile = selectedPdo
+    ? buildPdoProfile(selectedPdo, countryOptions)
+    : null;
 
   const sidebarTop = (
     <PdoFilterPanel
@@ -610,48 +530,23 @@ export default function PdoExplorerPage() {
         />
       )}
 
-      {sidebarView === "detail" && selectedPdo && (
+      {sidebarView === "detail" && profile && (
         <div className={styles.sidebarSection}>
-          <div className={styles.detailHeader}>
-            <button
-              type="button"
-              className={styles.detailBackButton}
-              onClick={closePdoDetail}
-            >
-              <ChevronLeft size={14} strokeWidth={2.25} />
-              <span>Back to results</span>
-            </button>
-            <p className={styles.sidebarSectionEyebrow}>PDO detail</p>
-            <h3 className={styles.detailTitle}>{selectedPdo.pdoname}</h3>
-            <p className={styles.sidebarSectionText}>
-              {selectedPdo.country} · {selectedPdo.category}
-            </p>
-          </div>
-          <DetailFieldList fields={detailFields} />
-          <dl className={styles.detailGrid}>
-            <div className={styles.detailItem}>
-              <dt>
-                <Image
-                  src={infoIcon}
-                  alt=""
-                  width={22}
-                  height={22}
-                  className={styles.detailIcon}
-                />
-                <span>PDO information</span>
-              </dt>
-              <dd>
-                <a
-                  href={selectedPdo.pdoinfo}
-                  target="_blank"
-                  rel="noreferrer"
-                  className={styles.detailLink}
-                >
-                  Open eAmbrosia
-                </a>
-              </dd>
-            </div>
-          </dl>
+          <button
+            type="button"
+            className={styles.detailBackButton}
+            onClick={closePdoDetail}
+          >
+            <ChevronLeft size={14} strokeWidth={2.25} aria-hidden="true" />
+            <span>
+              {sidebarListPdos.length ? "Back to results" : "Back to overview"}
+            </span>
+          </button>
+          <PdoProfile
+            key={profile.id}
+            profile={profile}
+            onShowOnMap={() => showPdoIdsOnMap([profile.id])}
+          />
         </div>
       )}
     </>
