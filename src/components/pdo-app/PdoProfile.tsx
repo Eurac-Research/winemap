@@ -15,6 +15,7 @@ import {
   PDO_NOT_RECORDED,
   type PdoProfileModel,
 } from "./pdo-profile";
+import { PdoPdfExport } from "./PdoPdfExport";
 import styles from "./PdoProfile.module.css";
 
 function ProfileList({
@@ -83,6 +84,7 @@ export function PdoProfile({
   const headingId = useId();
   return (
     <article className={styles.profile} aria-labelledby={headingId}>
+      <PdoPdfExport key={profile.id} profile={profile} />
       <header className={styles.hero}>
         <p className={styles.eyebrow}>Protected designation of origin</p>
         <p className={styles.identifier}>{profile.id}</p>

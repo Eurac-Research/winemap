@@ -1,5 +1,6 @@
-import { Document, Page, StyleSheet, Text, View } from "@react-pdf/renderer";
+import { Document, StyleSheet, Text, View } from "@react-pdf/renderer";
 
+import { ReportPage } from "../../../../../components/reports/pdf/ReportPage";
 import {
   locationReportTitle,
   sampleStatus,
@@ -14,13 +15,6 @@ const labels = {
   "ecosystem-services": "Ecosystem services",
 };
 const styles = StyleSheet.create({
-  page: {
-    padding: 40,
-    paddingBottom: 46,
-    fontFamily: "ReportSans",
-    fontSize: 10,
-    color: "#243b36",
-  },
   title: { fontSize: 20, fontWeight: 700, marginBottom: 4 },
   location: { fontSize: 10, color: "#53675e", marginBottom: 12 },
   category: { fontSize: 14, fontWeight: 700, marginTop: 16, marginBottom: 10 },
@@ -35,22 +29,13 @@ const styles = StyleSheet.create({
   terrainItem: { width: "50%", padding: 8 },
   terrainLabel: { fontSize: 9, color: "#53675e", marginBottom: 4 },
   terrainValue: { fontSize: 14, fontWeight: 700 },
-  pageNumber: {
-    position: "absolute",
-    bottom: 22,
-    left: 40,
-    right: 40,
-    textAlign: "right",
-    fontSize: 8,
-    color: "#53675e",
-  },
 });
 
 /** Focus on the selected location and indicator values. */
 export function LocationReportPdf({ model }: { model: PdfReportModel }) {
   return (
     <Document title={locationReportTitle(model.locationName)} language="en">
-      <Page size="A4" style={styles.page}>
+      <ReportPage>
         <Text style={styles.title}>
           {locationReportTitle(model.locationName)}
         </Text>
@@ -112,14 +97,7 @@ export function LocationReportPdf({ model }: { model: PdfReportModel }) {
             )}
           </View>
         ))}
-        <Text
-          fixed
-          style={styles.pageNumber}
-          render={({ pageNumber, totalPages }) =>
-            `${pageNumber} / ${totalPages}`
-          }
-        />
-      </Page>
+      </ReportPage>
     </Document>
   );
 }
