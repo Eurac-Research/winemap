@@ -35,6 +35,7 @@ interface PdoMapLayoutProps {
   sidebarMinSize?: number;
   mapMinSize?: number;
   className?: string;
+  expandedSidebar?: boolean;
 }
 
 export function PdoMapLayout({
@@ -45,6 +46,7 @@ export function PdoMapLayout({
   sidebarMinSize,
   mapMinSize = isMobile ? 30 : 30,
   className,
+  expandedSidebar = false,
 }: PdoMapLayoutProps) {
   const isMounted = useSyncExternalStore(
     subscribeToMount,
@@ -54,6 +56,7 @@ export function PdoMapLayout({
   const sidebarId = useId();
   const sidebarPanelRef = useRef<PanelImperativeHandle | null>(null);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const savedSidebarSize = useRef<number | null>(null);
   const mapPanelRef = useRef<HTMLDivElement | null>(null);
   const resizeTimeoutRef = useRef<number | null>(null);
 
@@ -84,6 +87,18 @@ export function PdoMapLayout({
       }
     };
   }, [isMounted, notifyMapResize]);
+
+  useEffect(() => {
+    const panel = sidebarPanelRef.current;
+    if (!panel) return;
+    if (expandedSidebar) {
+      savedSidebarSize.current = panel.getSize().asPercentage;
+      panel.resize(isMobile ? "70%" : "58%");
+    } else if (savedSidebarSize.current !== null) {
+      panel.resize(`${savedSidebarSize.current}%`);
+      savedSidebarSize.current = null;
+    }
+  }, [expandedSidebar, isMounted]);
 
   const layoutClassName = cn(
     "fixed inset-x-0 bottom-0 top-[var(--top-nav-height)] z-10",

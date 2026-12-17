@@ -217,3 +217,34 @@
     gap: 4px;
   }
 }
+
+.actionButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 36px;
+  margin: 0 0 10px;
+  padding: 8px 12px;
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--border));
+  border-radius: 7px;
+  background: var(--accent-soft);
+  color: var(--foreground);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.4;
+  text-align: center;
+  cursor: pointer;
+}
+.actionButton:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--accent) 20%, var(--surface));
+  border-color: var(--accent);
+}
+.actionButton:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.actionButton:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}

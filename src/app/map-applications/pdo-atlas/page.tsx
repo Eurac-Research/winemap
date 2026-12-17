@@ -26,6 +26,12 @@ import {
 } from "@/components/maps/VineyardLayer";
 import { buildPdoProfile } from "@/components/pdo-app/pdo-profile";
 import {
+  PDO_COMPARISON_COLORS,
+  PdoComparison,
+  type PdoComparisonSide,
+} from "@/components/pdo-app/PdoComparison";
+import { PdoComparisonPicker } from "@/components/pdo-app/PdoComparisonPicker";
+import {
   PdoFilterPanel,
   type FilterFieldConfig,
 } from "@/components/pdo-app/PdoFilterPanel";
@@ -67,6 +73,7 @@ const mapApplication = getMapApplicationByHref("/map-applications/pdo-atlas");
 
 export default function PdoExplorerPage() {
   const mapRef = useRef<MapRef>(null);
+  const comparisonTopRef = useRef<HTMLDivElement>(null);
   const [searchResetKey, setSearchResetKey] = useState(0);
   const [selectedBasemapId, setSelectedBasemapId] = useState("light");
   const selectedBasemap =
@@ -81,6 +88,14 @@ export default function PdoExplorerPage() {
   const { areas, boundsById, areaError } = usePdoAreas();
   const [filters, setFilters] = useState<FilterState>({});
   const [selectedPdoId, setSelectedPdoId] = useState<string | null>(null);
+  const [comparison, setComparison] = useState<{
+    ids: [string, string | null];
+    originalId: string;
+    choosing: PdoComparisonSide | null;
+  } | null>(null);
+  const [comparisonCandidates, setComparisonCandidates] = useState<string[]>(
+    [],
+  );
   const [mapSelectedPdoIds, setMapSelectedPdoIds] = useState<string[]>([]);
   const {
     pdoData,
@@ -265,6 +280,8 @@ export default function PdoExplorerPage() {
 
   const clearSelectionInPlace = useCallback(() => {
     setFilters({});
+    setComparison(null);
+    setComparisonCandidates([]);
     setSelectedPdoId(null);
     setMapSelectedPdoIds([]);
     history.replaceState({}, "", window.location.pathname);
@@ -397,6 +414,28 @@ export default function PdoExplorerPage() {
     updateSidebarUrl,
   ]);
 
+  const selectComparisonPdo = useCallback(
+    (id: string) => {
+      if (!comparison || comparison.choosing === null) return;
+      const side = comparison.choosing;
+      if (comparison.ids[side === 0 ? 1 : 0] === id) return;
+      const ids: [string, string | null] = [...comparison.ids];
+      ids[side] = id;
+      setComparison({ ...comparison, ids, choosing: null });
+      setComparisonCandidates([]);
+      showPdoIdsOnMap(ids.filter((item): item is string => !!item));
+    },
+    [comparison, showPdoIdsOnMap],
+  );
+
+  const exitComparison = () => {
+    if (!comparison) return;
+    const originalId = comparison.originalId;
+    setComparison(null);
+    setComparisonCandidates([]);
+    openPdoDetail(originalId);
+  };
+
   const handleMapClick = useCallback(
     (event: MapLayerMouseEvent) => {
       const pdoIds = Array.from(
@@ -409,6 +448,18 @@ export default function PdoExplorerPage() {
             .filter((pdoId): pdoId is string => Boolean(pdoId)) ?? [],
         ),
       );
+
+      if (comparison) {
+        if (comparison.choosing === null) return;
+        const eligible = pdoIds.filter(
+          (id) =>
+            id !== comparison.ids[comparison.choosing === 0 ? 1 : 0] &&
+            pdoData.some((record) => record.pdoid === id),
+        );
+        setComparisonCandidates(eligible.length > 1 ? eligible : []);
+        if (eligible.length === 1) selectComparisonPdo(eligible[0]);
+        return;
+      }
 
       if (!pdoIds.length) {
         clearSelectionInPlace();
@@ -425,7 +476,13 @@ export default function PdoExplorerPage() {
       setMapSelectedPdoIds([]);
       openPdoDetail(pdoIds[0]);
     },
-    [clearSelectionInPlace, openPdoDetail],
+    [
+      clearSelectionInPlace,
+      openPdoDetail,
+      comparison,
+      pdoData,
+      selectComparisonPdo,
+    ],
   );
 
   const filterFields = useMemo<FilterFieldConfig<FilterKey>[]>(
@@ -481,7 +538,66 @@ export default function PdoExplorerPage() {
     ? buildPdoProfile(selectedPdo, countryOptions)
     : null;
 
-  const sidebarTop = (
+  const comparisonProfiles = comparison?.ids.map((id) => {
+    const record = pdoData.find((item) => item.pdoid === id);
+    return record ? buildPdoProfile(record, countryOptions) : null;
+  });
+  const comparisonOptions = pdoData
+    .filter(
+      (record) =>
+        !comparison ||
+        record.pdoid !== comparison.ids[comparison.choosing === 0 ? 1 : 0],
+    )
+    .map((record) => ({
+      value: record.pdoid,
+      label: `${record.pdoname} · ${countryOptions.find((country) => country.value === record.country)?.label ?? record.country} · ${record.pdoid}`,
+    }))
+    .sort((a, b) => a.label.localeCompare(b.label));
+
+  const sidebarTop = comparison ? (
+    <div ref={comparisonTopRef}>
+      <button
+        type="button"
+        className={styles.detailBackButton}
+        onClick={exitComparison}
+      >
+        <ChevronLeft size={14} aria-hidden="true" />
+        Back to single PDO
+      </button>
+      <h2 className={styles.sidebarSectionTitle}>Compare PDOs</h2>
+      {comparison.choosing !== null && (
+        <>
+          <PdoComparisonPicker
+            options={comparisonOptions}
+            onSelect={selectComparisonPdo}
+            label={`Choose PDO ${comparison.choosing === 0 ? "A" : "B"} to compare with ${comparisonProfiles?.[comparison.choosing === 0 ? 1 : 0]?.name ?? ""}`}
+          />
+          {comparison.ids[1] && (
+            <button
+              type="button"
+              className={styles.detailBackButton}
+              onClick={() => {
+                setComparison({ ...comparison, choosing: null });
+                setComparisonCandidates([]);
+              }}
+            >
+              Cancel change
+            </button>
+          )}
+          {comparisonCandidates.length > 0 && (
+            <PdoResultsList
+              title="Overlapping PDOs"
+              summary="Choose a region for comparison"
+              items={pdoData.filter((record) =>
+                comparisonCandidates.includes(record.pdoid),
+              )}
+              onSelect={selectComparisonPdo}
+            />
+          )}
+        </>
+      )}
+    </div>
+  ) : (
     <PdoFilterPanel
       eyebrow="European PDO Atlas"
       heading="Filter wine regions"
@@ -498,7 +614,23 @@ export default function PdoExplorerPage() {
     />
   );
 
-  const sidebarBody = (
+  const sidebarBody = comparison ? (
+    comparisonProfiles?.[0] && comparisonProfiles[1] ? (
+      <PdoComparison
+        profiles={[comparisonProfiles[0], comparisonProfiles[1]]}
+        onChange={(side) => {
+          comparisonTopRef.current?.scrollIntoView({ block: "start" });
+          setComparison({ ...comparison, choosing: side });
+          setComparisonCandidates([]);
+        }}
+      />
+    ) : (
+      <p className={styles.sidebarSectionText}>
+        PDO A: {comparisonProfiles?.[0]?.name}. Choose a second PDO above to
+        display their characteristics side by side.
+      </p>
+    )
+  ) : (
     <>
       {sidebarView === "overview" && (
         <div className={styles.sidebarSection}>
@@ -546,6 +678,14 @@ export default function PdoExplorerPage() {
             key={profile.id}
             profile={profile}
             onShowOnMap={() => showPdoIdsOnMap([profile.id])}
+            onCompare={() => {
+              setComparison({
+                ids: [profile.id, null],
+                originalId: profile.id,
+                choosing: 1,
+              });
+              setComparisonCandidates([]);
+            }}
           />
         </div>
       )}
@@ -579,8 +719,10 @@ export default function PdoExplorerPage() {
       >
         <PdoLayers
           areas={areas}
-          visibleIds={visiblePdoIds}
-          selectedId={selectedPdoId}
+          visibleIds={comparison ? null : visiblePdoIds}
+          selectedId={comparison ? comparison.ids[0] : selectedPdoId}
+          secondarySelectedId={comparison?.ids[1] ?? null}
+          secondarySelectedColor={PDO_COMPARISON_COLORS[1]}
         />
         <VineyardLayer visible={visibleBoundaryIds.includes("vineyards")} />
         <MapLibreBoundaryLayers
@@ -678,6 +820,7 @@ export default function PdoExplorerPage() {
   return (
     <>
       <PdoMapLayout
+        expandedSidebar={!!comparison}
         className="top-[calc(var(--top-nav-height)+3.5rem)] sm:left-14 sm:top-[var(--top-nav-height)]"
         sidebar={
           <Suspense fallback={<div>Loading...</div>}>

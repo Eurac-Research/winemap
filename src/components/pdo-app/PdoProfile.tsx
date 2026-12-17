@@ -77,14 +77,25 @@ function ProfileList({
 export function PdoProfile({
   profile,
   onShowOnMap,
+  onCompare,
 }: {
   profile: PdoProfileModel;
   onShowOnMap?: () => void;
+  onCompare?: () => void;
 }) {
   const headingId = useId();
   return (
     <article className={styles.profile} aria-labelledby={headingId}>
       <PdoPdfExport key={profile.id} profile={profile} />
+      {onCompare && (
+        <button
+          type="button"
+          className={styles.actionButton}
+          onClick={onCompare}
+        >
+          Compare with another PDO
+        </button>
+      )}
       <header className={styles.hero}>
         <p className={styles.eyebrow}>Protected designation of origin</p>
         <p className={styles.identifier}>{profile.id}</p>

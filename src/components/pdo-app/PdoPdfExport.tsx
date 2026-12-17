@@ -13,7 +13,7 @@ export function PdoPdfExport({ profile }: { profile: PdoProfileModel }) {
     <div>
       <button
         type="button"
-        className={styles.textButton}
+        className={styles.actionButton}
         disabled={exporter.exporting}
         aria-busy={exporter.exporting}
         onClick={() =>

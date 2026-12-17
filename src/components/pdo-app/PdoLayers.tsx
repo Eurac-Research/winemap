@@ -13,10 +13,19 @@ type Props = {
   areas: PdoAreas | null;
   visibleIds: string[] | null;
   selectedId: string | null;
+  secondarySelectedId?: string | null;
+  secondarySelectedColor?: string;
   color?: DataDrivenPropertyValueSpecification<string>;
 };
 
-export function PdoLayers({ areas, visibleIds, selectedId, color }: Props) {
+export function PdoLayers({
+  areas,
+  visibleIds,
+  selectedId,
+  color,
+  secondarySelectedId = null,
+  secondarySelectedColor = "#2563eb",
+}: Props) {
   const filter: FilterSpecification =
     visibleIds === null
       ? ["has", "pdoid"]
@@ -54,6 +63,15 @@ export function PdoLayers({ areas, visibleIds, selectedId, color }: Props) {
             filter={selected}
             paint={{
               "line-color": style.selectedColor,
+              "line-width": style.selectedOutlineWidth,
+            }}
+          />
+          <Layer
+            id="pdo-secondary-selected"
+            type="line"
+            filter={["==", ["get", "pdoid"], secondarySelectedId ?? ""]}
+            paint={{
+              "line-color": secondarySelectedColor,
               "line-width": style.selectedOutlineWidth,
             }}
           />

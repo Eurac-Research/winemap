@@ -1,0 +1,84 @@
+.comparison {
+  container-type: inline-size;
+  min-width: 0;
+  color: var(--foreground);
+  overflow-wrap: anywhere;
+}
+.stickyHeader {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  padding: 12px 0;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+.names,
+.values {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+.names {
+  padding: 8px 0;
+}
+.names h3 {
+  margin: 0;
+  font-size: 19px;
+  line-height: 1.25;
+  font-weight: 700;
+}
+.nameLabel {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 11px;
+  color: var(--text-muted);
+  font-weight: 400;
+}
+.emptyList {
+  margin-top: 8px;
+}
+.row {
+  padding: 12px 0;
+  border-top: 1px solid var(--border);
+}
+.rowLabel {
+  margin: 0 0 10px;
+  font-size: 12px;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+.value {
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  font-size: 14px;
+}
+.value ul {
+  margin-top: 8px;
+}
+.mobileName {
+  display: none;
+}
+.comparison button:focus-visible,
+.comparison a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+@container (max-width: 480px) {
+  .values {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .mobileName {
+    display: block;
+    font-size: 11px;
+    font-weight: 600;
+    margin-bottom: 8px;
+    color: var(--text-muted);
+  }
+  .names h3 {
+    font-size: 15px;
+  }
+}
