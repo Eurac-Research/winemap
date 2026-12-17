@@ -228,7 +228,7 @@
   padding: 8px 12px;
   border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--border));
   border-radius: 7px;
-  background: var(--accent-soft);
+  background: transparent;
   color: var(--foreground);
   font-size: 12px;
   font-weight: 600;

@@ -225,6 +225,22 @@ export function PdoComparison({
   ];
   return (
     <article className={styles.comparison} aria-label="PDO comparison">
+      <div className={styles.names}>
+        {profiles.map((profile, side) => (
+          <div key={side} className={styles.actions}>
+            {onChange && (
+              <button
+                type="button"
+                className={profileStyles.actionButton}
+                onClick={() => onChange(side as PdoComparisonSide)}
+              >
+                Change PDO {side === 0 ? "A" : "B"}
+              </button>
+            )}
+            <PdoPdfExport key={profile.id} profile={profile} />
+          </div>
+        ))}
+      </div>
       <div className={styles.stickyHeader}>
         <div className={styles.names}>
           {profiles.map((profile, side) => (
@@ -237,19 +253,9 @@ export function PdoComparison({
       </div>
       <div className={styles.names}>
         {profiles.map((profile, side) => (
-          <div key={side}>
-            <p className={profileStyles.identifier}>{profile.id}</p>
-            {onChange && (
-              <button
-                type="button"
-                className={profileStyles.actionButton}
-                onClick={() => onChange(side as PdoComparisonSide)}
-              >
-                Change PDO {side === 0 ? "A" : "B"}
-              </button>
-            )}
-            <PdoPdfExport key={profile.id} profile={profile} />
-          </div>
+          <p key={side} className={profileStyles.identifier}>
+            {profile.id}
+          </p>
         ))}
       </div>
       {sections.map((section) => (

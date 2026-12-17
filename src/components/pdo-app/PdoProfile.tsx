@@ -8,6 +8,7 @@ import {
   Grape,
   MapPin,
   Sprout,
+  GitCompare,
 } from "lucide-react";
 
 import {
@@ -93,7 +94,8 @@ export function PdoProfile({
           className={styles.actionButton}
           onClick={onCompare}
         >
-          Compare with another PDO
+          <GitCompare size={16} aria-hidden="true" />
+          Compare
         </button>
       )}
       <header className={styles.hero}>

@@ -29,7 +29,8 @@
 }
 .nameLabel {
   display: block;
-  margin-bottom: 4px;
+  margin-bottom: 1px;
+  line-height: 1.2;
   font-size: 11px;
   color: var(--text-muted);
   font-weight: 400;
@@ -81,4 +82,14 @@
   .names h3 {
     font-size: 15px;
   }
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 8px;
+}
+.actions button {
+  margin-bottom: 0;
 }
