@@ -1,19 +1,19 @@
 "use client";
 
-import { FileDown } from "lucide-react";
+import { FileDown, LoaderCircle } from "lucide-react";
 
 import { usePdfExport } from "../reports/usePdfExport";
 import { buildPdoReport } from "./pdf/build-report";
 import type { PdoProfileModel } from "./pdo-profile";
+import { PdoIconButton } from "./PdoIconButton";
 import styles from "./PdoProfile.module.css";
 
 export function PdoPdfExport({ profile }: { profile: PdoProfileModel }) {
   const exporter = usePdfExport<{ pdoId: string; filename: string }>();
   return (
     <div>
-      <button
-        type="button"
-        className={styles.actionButton}
+      <PdoIconButton
+        label={exporter.exporting ? "Creating PDF…" : "Export PDF"}
         disabled={exporter.exporting}
         aria-busy={exporter.exporting}
         onClick={() =>
@@ -34,9 +34,16 @@ export function PdoPdfExport({ profile }: { profile: PdoProfileModel }) {
           }, "Creating PDO report")
         }
       >
-        <FileDown size={16} aria-hidden="true" />
-        {exporter.exporting ? "Creating PDF…" : "Export PDF"}
-      </button>
+        {exporter.exporting ? (
+          <LoaderCircle
+            size={16}
+            aria-hidden="true"
+            className="animate-spin motion-reduce:animate-none"
+          />
+        ) : (
+          <FileDown size={16} aria-hidden="true" />
+        )}
+      </PdoIconButton>
       {exporter.error && (
         <p role="alert" className={styles.missing}>
           {exporter.error}

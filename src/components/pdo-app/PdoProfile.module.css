@@ -248,3 +248,39 @@
   opacity: 0.6;
   cursor: wait;
 }
+
+.profileActions {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+.iconButton {
+  position: relative;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  flex-shrink: 0;
+}
+.actionTooltip {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 20;
+  padding: 6px 9px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  background: var(--surface);
+  color: var(--foreground);
+  font-size: 12px;
+  font-weight: 400;
+  white-space: nowrap;
+  box-shadow: 0 2px 6px rgb(0 0 0 / 12%);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+.iconButton:hover .actionTooltip,
+.iconButton:focus-visible .actionTooltip {
+  opacity: 1;
+  visibility: visible;
+}

@@ -71,7 +71,7 @@ test("comparison preserves independent characteristics, missing values and singl
   assert.ok(
     html.includes("Allowed/Prohibited") && html.includes("Not recorded"),
   );
-  assert.equal((html.match(/Export PDF/g) ?? []).length, 2);
+  assert.equal((html.match(/aria-label="Export PDF"/g) ?? []).length, 2);
   assert.ok(html.includes("Show all for both PDOs"));
   assert.ok(!html.includes("begin-lifes"));
   assert.deepEqual(profiles, before);

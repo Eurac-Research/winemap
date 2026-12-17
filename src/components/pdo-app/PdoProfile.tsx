@@ -5,10 +5,10 @@ import {
   ChevronDown,
   Droplets,
   ExternalLink,
+  GitCompare,
   Grape,
   MapPin,
   Sprout,
-  GitCompare,
 } from "lucide-react";
 
 import {
@@ -16,6 +16,7 @@ import {
   PDO_NOT_RECORDED,
   type PdoProfileModel,
 } from "./pdo-profile";
+import { PdoIconButton } from "./PdoIconButton";
 import { PdoPdfExport } from "./PdoPdfExport";
 import styles from "./PdoProfile.module.css";
 
@@ -87,17 +88,14 @@ export function PdoProfile({
   const headingId = useId();
   return (
     <article className={styles.profile} aria-labelledby={headingId}>
-      <PdoPdfExport key={profile.id} profile={profile} />
-      {onCompare && (
-        <button
-          type="button"
-          className={styles.actionButton}
-          onClick={onCompare}
-        >
-          <GitCompare size={16} aria-hidden="true" />
-          Compare
-        </button>
-      )}
+      <div className={styles.profileActions}>
+        <PdoPdfExport key={profile.id} profile={profile} />
+        {onCompare && (
+          <PdoIconButton label="Compare PDO" onClick={onCompare}>
+            <GitCompare size={16} aria-hidden="true" />
+          </PdoIconButton>
+        )}
+      </div>
       <header className={styles.hero}>
         <p className={styles.eyebrow}>Protected designation of origin</p>
         <p className={styles.identifier}>{profile.id}</p>

@@ -1,7 +1,13 @@
 "use client";
 
 import { useId, useState, type ReactNode } from "react";
-import { ChevronDown, Grape, MapPin, Sprout } from "lucide-react";
+import {
+  ArrowLeftRight,
+  ChevronDown,
+  Grape,
+  MapPin,
+  Sprout,
+} from "lucide-react";
 
 import {
   formatPdoNumber,
@@ -9,6 +15,7 @@ import {
   type PdoProfileModel,
 } from "./pdo-profile";
 import styles from "./PdoComparison.module.css";
+import { PdoIconButton } from "./PdoIconButton";
 import { PdoPdfExport } from "./PdoPdfExport";
 import profileStyles from "./PdoProfile.module.css";
 
@@ -229,13 +236,12 @@ export function PdoComparison({
         {profiles.map((profile, side) => (
           <div key={side} className={styles.actions}>
             {onChange && (
-              <button
-                type="button"
-                className={profileStyles.actionButton}
+              <PdoIconButton
+                label={`Change PDO ${side === 0 ? "A" : "B"}`}
                 onClick={() => onChange(side as PdoComparisonSide)}
               >
-                Change PDO {side === 0 ? "A" : "B"}
-              </button>
+                <ArrowLeftRight size={16} aria-hidden="true" />
+              </PdoIconButton>
             )}
             <PdoPdfExport key={profile.id} profile={profile} />
           </div>
