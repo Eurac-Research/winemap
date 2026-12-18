@@ -2,6 +2,7 @@
 
 import { useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
 import { BASEMAPS } from "@/content/maps/basemaps";
+import { BOUNDARY_OVERLAYS } from "@/content/maps/boundaries";
 import { Eraser, ThermometerSun } from "lucide-react";
 import {
   NavigationControl,
@@ -25,6 +26,11 @@ import { useAnalogData } from "@/components/climate-analogs/useAnalogData";
 import controlStyles from "@/components/maps/MapActions.module.css";
 import { MapApplicationNavigation } from "@/components/maps/MapApplicationNavigation";
 import { MapLayerControl } from "@/components/maps/MapLayerControl";
+import { MapLibreBoundaryLayers } from "@/components/maps/MapLibreBoundaryLayers";
+import {
+  VineyardLayer,
+  vineyardOverlay,
+} from "@/components/maps/VineyardLayer";
 import { buildPdoProfile } from "@/components/pdo-app/pdo-profile";
 import {
   PdoComparison,
@@ -75,6 +81,12 @@ export default function ClimateAnalogsPage() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [candidates, setCandidates] = useState<string[]>([]);
   const [basemapId, setBasemapId] = useState("light");
+  const [zoom, setZoom] = useState(3.6);
+  const [visibleBoundaryIds, setVisibleBoundaryIds] = useState<string[]>(() =>
+    BOUNDARY_OVERLAYS.filter((item) => item.defaultVisible).map(
+      (item) => item.id,
+    ),
+  );
   const [mapError, setMapError] = useState<string | null>(null);
   const played = useRef(new Set<string>());
   const [reveal, setReveal] = useState({ key: "", animate: false });
@@ -365,6 +377,7 @@ export default function ClimateAnalogsPage() {
             <ReactMap
               ref={mapRef}
               initialViewState={{ longitude: 14, latitude: 46.6, zoom: 3.6 }}
+              onZoom={(event) => setZoom(event.viewState.zoom)}
               onResize={() => {
                 if (revealed && referenceId) {
                   fitIds([
@@ -413,6 +426,13 @@ export default function ClimateAnalogsPage() {
                   "#94a3b8",
                 ]}
               />
+              <VineyardLayer
+                visible={visibleBoundaryIds.includes("vineyards")}
+              />
+              <MapLibreBoundaryLayers
+                overlays={BOUNDARY_OVERLAYS}
+                visibleIds={visibleBoundaryIds}
+              />
               {referencePoint && (
                 <AnalogMapOverlay
                   key={reveal.key}
@@ -430,6 +450,19 @@ export default function ClimateAnalogsPage() {
               <MapLayerControl
                 basemaps={BASEMAPS}
                 selectedBasemapId={basemap.id}
+                referenceAreas={{
+                  overlays: [
+                    ...BOUNDARY_OVERLAYS,
+                    vineyardOverlay(zoom, visibleBoundaryIds),
+                  ],
+                  visibleIds: visibleBoundaryIds,
+                  onVisibilityChange: (id, visible) =>
+                    setVisibleBoundaryIds((current) =>
+                      visible
+                        ? [...new Set([...current, id])]
+                        : current.filter((item) => item !== id),
+                    ),
+                }}
                 onBasemapChange={(id) => {
                   setBasemapId(id);
                   setMapError(null);
