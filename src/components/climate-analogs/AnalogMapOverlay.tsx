@@ -1,6 +1,6 @@
 "use client";
 
-import { useId } from "react";
+import { useId, useLayoutEffect, useRef } from "react";
 import { Marker, useMap } from "react-map-gl/maplibre";
 
 import styles from "./analogs.module.css";
@@ -26,7 +26,38 @@ export function AnalogMapOverlay({
 }) {
   const { current: map } = useMap();
   const arrowId = useId().replace(/:/g, "");
-  const start = map?.project(reference.coordinates);
+  const paths = useRef(new Map<string, SVGPathElement>());
+  useLayoutEffect(() => {
+    if (!map) return;
+    // Project after the camera has been applied, including fitBounds and resize.
+    // Updating existing paths preserves the one-time reveal animation.
+    const update = () => {
+      const start = map.project(reference.coordinates);
+      for (const match of matches) {
+        const path = paths.current.get(match.id);
+        if (!path) continue;
+        const end = map.project(match.coordinates);
+        const dx = end.x - start.x,
+          dy = end.y - start.y;
+        const length = Math.hypot(dx, dy);
+        if (length < 1) {
+          path.removeAttribute("d");
+          continue;
+        }
+        const x = end.x - (dx / length) * 20;
+        const y = end.y - (dy / length) * 20;
+        path.setAttribute(
+          "d",
+          `M ${start.x} ${start.y} Q ${(start.x + x) / 2 - dy * 0.16} ${(start.y + y) / 2 + dx * 0.16} ${x} ${y}`,
+        );
+      }
+    };
+    update();
+    map.on("render", update);
+    return () => {
+      map.off("render", update);
+    };
+  }, [map, reference.coordinates, matches]);
   return (
     <>
       <svg className={styles.connections} aria-hidden="true">
@@ -43,43 +74,24 @@ export function AnalogMapOverlay({
             <path d="M 0 0 L 10 5 L 0 10 z" fill="context-stroke" />
           </marker>
         </defs>
-        {start &&
-          matches.map((match, index) => {
-            const end = map!.project(match.coordinates);
-            const dx = end.x - start.x,
-              dy = end.y - start.y;
-            const length = Math.hypot(dx, dy);
-            if (length < 1) return null;
-            const x = end.x - (dx / length) * 20,
-              y = end.y - (dy / length) * 20;
-            return (
-              <path
-                key={match.id}
-                d={`M ${start.x} ${start.y} Q ${(start.x + x) / 2 - dy * 0.16} ${(start.y + y) / 2 + dx * 0.16} ${x} ${y}`}
-                pathLength="1"
-                fill="none"
-                stroke="#2563eb"
-                strokeWidth={selectedId === match.id ? 3 : 1.5}
-                opacity={selectedId === match.id ? 1 : 0.35}
-                markerEnd={`url(#${arrowId})`}
-                className={animate ? styles.reveal : undefined}
-                style={{ animationDelay: `${index * 100}ms` }}
-              />
-            );
-          })}
+        {matches.map((match, index) => (
+          <path
+            key={match.id}
+            ref={(element) => {
+              if (element) paths.current.set(match.id, element);
+              else paths.current.delete(match.id);
+            }}
+            pathLength="1"
+            fill="none"
+            stroke="#2563eb"
+            strokeWidth={selectedId === match.id ? 3 : 1.5}
+            opacity={selectedId === match.id ? 1 : 0.35}
+            markerEnd={`url(#${arrowId})`}
+            className={animate ? styles.reveal : undefined}
+            style={{ animationDelay: `${index * 100}ms` }}
+          />
+        ))}
       </svg>
-      <Marker
-        longitude={reference.coordinates[0]}
-        latitude={reference.coordinates[1]}
-      >
-        <span
-          className={styles.referenceMarker}
-          title={`Reference: ${reference.name}`}
-          aria-label={`Reference PDO: ${reference.name}`}
-        >
-          R
-        </span>
-      </Marker>
       {matches.map((match) => (
         <Marker
           key={match.id}

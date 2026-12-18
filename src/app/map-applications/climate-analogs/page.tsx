@@ -2,6 +2,7 @@
 
 import { useMemo, useRef, useState } from "react";
 import { BASEMAPS } from "@/content/maps/basemaps";
+import { Eraser, ThermometerSun } from "lucide-react";
 import {
   NavigationControl,
   Map as ReactMap,
@@ -21,6 +22,7 @@ import {
 } from "@/components/climate-analogs/analogs";
 import styles from "@/components/climate-analogs/analogs.module.css";
 import { useAnalogData } from "@/components/climate-analogs/useAnalogData";
+import controlStyles from "@/components/maps/MapActions.module.css";
 import { MapApplicationNavigation } from "@/components/maps/MapApplicationNavigation";
 import { MapLayerControl } from "@/components/maps/MapLayerControl";
 import { buildPdoProfile } from "@/components/pdo-app/pdo-profile";
@@ -60,18 +62,13 @@ export default function ClimateAnalogsPage() {
   const [settings, setSettings] = useState<AnalogSettings>({
     scenario: "ssp370",
     period: "2041-2070",
-    count: 5,
+    count: 3,
   });
   const [revealed, setRevealed] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [candidates, setCandidates] = useState<string[]>([]);
   const [basemapId, setBasemapId] = useState("light");
   const [mapError, setMapError] = useState<string | null>(null);
-  const [viewState, setViewState] = useState({
-    longitude: 14,
-    latitude: 46.6,
-    zoom: 3.6,
-  });
   const played = useRef(new Set<string>());
   const [reveal, setReveal] = useState({ key: "", animate: false });
   const records = useMemo(
@@ -131,8 +128,25 @@ export default function ClimateAnalogsPage() {
           Math.max(...bounds.map((b) => b[3])),
         ],
       ],
-      { padding: 65, maxZoom: 10, duration: 0 },
+      {
+        padding: 65,
+        maxZoom: 10,
+        duration: 900,
+        linear: false,
+        essential: false,
+      },
     );
+  }
+  function selectAnalogOnMap(id: string) {
+    setSelectedId(id);
+    fitIds(referenceId ? [referenceId, id] : [id]);
+  }
+  function clearReference() {
+    setReferenceId(null);
+    setRevealed(false);
+    setSelectedId(null);
+    setCandidates([]);
+    clearHover();
   }
   function chooseReference(id: string) {
     setReferenceId(id);
@@ -153,7 +167,8 @@ export default function ClimateAnalogsPage() {
     setReveal({ key, animate: !played.current.has(key) });
     played.current.add(key);
     setRevealed(true);
-    setSelectedId(null);
+    setSelectedId(ranked[0]?.candidate_id ?? null);
+    setCandidates([]);
     fitIds([referenceId, ...ranked.map((match) => match.candidate_id)]);
   }
   const referencePoint = referenceId ? point(referenceId) : null;
@@ -167,8 +182,9 @@ export default function ClimateAnalogsPage() {
     sections.push({
       id: "climate",
       title: "Climate indicators",
-      description:
-        "Reference future climate alongside the analog’s historical baseline.",
+      icon: <ThermometerSun size={18} aria-hidden="true" />,
+      position: "top",
+      layout: "compact",
       rows: [
         {
           id: "period",
@@ -198,6 +214,9 @@ export default function ClimateAnalogsPage() {
   }
   const selectionHeader = (
     <div className={styles.selection}>
+      <div className={styles.analogHeader}>
+        Analog PDO · present-day climate
+      </div>
       <div className={styles.cycle}>
         <button
           className={styles.button}
@@ -243,12 +262,12 @@ export default function ClimateAnalogsPage() {
       <h1>Climate analogs</h1>
       <p>Which PDOs today resemble this PDO’s future climate?</p>
       <p>
-        “Today” uses the historical baseline{" "}
-        {data?.metadata.baseline.period ?? "1981–2010"}.
+        Find wine regions with today’s climate closest to your PDO’s projected
+        future.
       </p>
+      <h2>1. Select the reference PDO</h2>
       {!reference ? (
         <>
-          <h2>1. Select the reference PDO</h2>
           <PdoComparisonPicker
             label="Search reference PDO"
             options={pdoData.map((record) => ({
@@ -262,19 +281,8 @@ export default function ClimateAnalogsPage() {
         <>
           <div className={styles.pinned}>
             <strong>Reference: {reference.pdoname}</strong>
-            <p>{reference.pdoid} · pinned on map as R</p>
+            <p>{reference.pdoid}</p>
           </div>
-          <button
-            className={styles.button}
-            onClick={() => {
-              setReferenceId(null);
-              setRevealed(false);
-              setSelectedId(null);
-              setCandidates([]);
-            }}
-          >
-            Change reference PDO
-          </button>
           <h2>2. Choose analysis settings</h2>
           <AnalogSettingsForm
             data={data}
@@ -286,7 +294,7 @@ export default function ClimateAnalogsPage() {
             disabled={!data || !!error || revealed}
             onClick={revealMatches}
           >
-            3. Reveal ranked analogs
+            3. Reveal analogs
           </button>
         </>
       )}
@@ -305,50 +313,24 @@ export default function ClimateAnalogsPage() {
           summary="Choose a region"
           items={pdoData.filter((record) => candidates.includes(record.pdoid))}
           onSelect={(id) => {
-            if (referenceId) setSelectedId(id);
+            if (referenceId) selectAnalogOnMap(id);
             else chooseReference(id);
             setCandidates([]);
           }}
         />
       )}
-      {revealed && (
-        <>
-          <p role="status">
-            {matches.length
-              ? `${matches.length} analogs · ${settings.period} · ${scenarioLabel(settings.scenario)}`
-              : "No analogs are available for this reference and these settings."}
-          </p>
-          <p>
-            Ranked by the supplied climate distance; lower is closer. Select a
-            match to compare.
-          </p>
-          <ol className={styles.results}>
-            {matches.map((match) => (
-              <li key={match.candidate_id}>
-                <button
-                  className={styles.result}
-                  aria-pressed={selectedId === match.candidate_id}
-                  onClick={() => setSelectedId(match.candidate_id)}
-                >
-                  <strong>
-                    {match.rank}. {records.get(match.candidate_id)?.pdoname}
-                  </strong>{" "}
-                  · {records.get(match.candidate_id)?.country}
-                  <br />
-                  Climate distance {match.distance.toFixed(3)}
-                </button>
-              </li>
-            ))}
-          </ol>
-        </>
+      {revealed && matches.length === 0 && (
+        <p role="status">
+          No analogs are available for this reference and these settings.
+        </p>
       )}
       {profile && selectedProfile ? (
         <>
-          <button className={styles.button} onClick={() => setSelectedId(null)}>
-            Back to ranked analogs
-          </button>
           <PdoComparison
             profiles={[profile, selectedProfile]}
+            onShowOnMap={(side) =>
+              fitIds([side === 0 ? profile.id : selectedProfile.id])
+            }
             columnHeaders={[
               <div key="reference" className={styles.pinned}>
                 Reference PDO · future climate
@@ -380,9 +362,15 @@ export default function ClimateAnalogsPage() {
           <div className="relative h-full w-full">
             <ReactMap
               ref={mapRef}
-              {...viewState}
-              onMove={(event) => setViewState(event.viewState)}
-              onResize={() => setViewState((current) => ({ ...current }))}
+              initialViewState={{ longitude: 14, latitude: 46.6, zoom: 3.6 }}
+              onResize={() => {
+                if (revealed && referenceId) {
+                  fitIds([
+                    referenceId,
+                    ...matches.map((match) => match.candidate_id),
+                  ]);
+                }
+              }}
               mapStyle={basemap.style}
               style={{ width: "100%", height: "100%" }}
               interactiveLayerIds={["pdo-area"]}
@@ -410,7 +398,7 @@ export default function ClimateAnalogsPage() {
                 );
                 if (clicked.length > 1) setCandidates(clicked);
                 else if (clicked.length === 1) {
-                  if (referenceId) setSelectedId(clicked[0]);
+                  if (referenceId) selectAnalogOnMap(clicked[0]);
                   else chooseReference(clicked[0]);
                   setCandidates([]);
                 }
@@ -444,7 +432,7 @@ export default function ClimateAnalogsPage() {
                   matches={matchPoints}
                   selectedId={selectedId}
                   animate={reveal.animate}
-                  onSelect={setSelectedId}
+                  onSelect={selectAnalogOnMap}
                 />
               )}
               <NavigationControl position="bottom-right" />
@@ -459,19 +447,37 @@ export default function ClimateAnalogsPage() {
                   setMapError(null);
                 }}
               />
+              <div
+                className={controlStyles.actions}
+                role="group"
+                aria-label="Map actions"
+              >
+                <button
+                  type="button"
+                  className={controlStyles.button}
+                  aria-label="Clear reference PDO"
+                  aria-describedby="analog-clear-selection-hint"
+                  onClick={clearReference}
+                >
+                  <Eraser size={18} aria-hidden="true" />
+                  <span
+                    id="analog-clear-selection-hint"
+                    role="tooltip"
+                    className={controlStyles.tooltip}
+                  >
+                    Clear the reference PDO and analog results
+                  </span>
+                </button>
+              </div>
             </div>
-            <div
-              className="absolute bottom-8 left-3 max-w-xs rounded bg-[var(--surface)] p-2 text-sm"
-              role="status"
-            >
-              {areaError ??
-                mapError ??
-                (!areas
-                  ? "Loading PDO boundaries…"
-                  : reference
-                    ? "R / amber: reference · blue: selected analog · pale blue: other matches"
-                    : "Select a PDO to pin your reference.")}
-            </div>
+            {(areaError || mapError || !areas) && (
+              <div
+                className="absolute bottom-8 left-3 max-w-xs rounded bg-[var(--surface)] p-2 text-sm"
+                role="status"
+              >
+                {areaError ?? mapError ?? "Loading PDO boundaries…"}
+              </div>
+            )}
             {hoverInfo && (
               <PdoMapHoverTooltip
                 hoverInfo={hoverInfo}

@@ -27,7 +27,7 @@ export type MapApplicationHelpBlock =
 
 export type MapApplication = {
   title: string;
-  navigationIcon?: "layers" | "map-pinned" | "thermometer-sun";
+  navigationIcon?: "layers" | "map-pinned" | "thermometer-sun" | "route";
   description: string;
   help?: MapApplicationHelpBlock[];
   href: string;
@@ -210,7 +210,7 @@ export const mapApplications: MapApplication[] = [
   },
   {
     title: "Climate Analogs",
-    navigationIcon: "thermometer-sun",
+    navigationIcon: "route",
     description:
       "Find PDOs whose present-day climate resembles your reference PDO’s future climate.",
     href: "/map-applications/climate-analogs",

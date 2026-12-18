@@ -102,3 +102,49 @@ test("caller-supplied climate sections render values without calculating differe
   assert.ok(html.includes("Historical · 1981–2010"));
   assert.ok(!html.includes("2.5 °C"));
 });
+
+test("compact top sections precede characteristics and preserve column values", () => {
+  const html = renderToStaticMarkup(
+    createElement(PdoComparison, {
+      profiles: [buildPdoProfile(records[0]), buildPdoProfile(records[1])],
+      additionalSections: [
+        {
+          id: "climate",
+          title: "Climate indicators",
+          position: "top",
+          layout: "compact",
+          rows: [
+            {
+              id: "period",
+              label: "Period",
+              values: ["2071–2100", "1981–2010"],
+            },
+            { id: "index", label: "Dryness Index", values: [0, null] },
+          ],
+        },
+      ],
+    }),
+  );
+  assert.ok(html.indexOf("</h3>") < html.indexOf("Climate indicators"));
+  for (const record of records.slice(0, 2)) {
+    const idPosition = html.indexOf(`>${record.pdoid}</p>`);
+    assert.ok(idPosition > html.indexOf("</h3>"));
+    assert.ok(idPosition < html.indexOf("Climate indicators"));
+  }
+  assert.ok(html.indexOf("Climate indicators") < html.indexOf("Wine regions"));
+  const tables = html.match(/<table[\s\S]*?<\/table>/g) ?? [];
+  assert.equal(tables.length, 2);
+  assert.ok(
+    tables[0].includes("2071–2100") && !tables[0].includes("1981–2010"),
+  );
+  assert.ok(
+    tables[1].includes("1981–2010") && !tables[1].includes("2071–2100"),
+  );
+  assert.ok(tables[0].includes(">0</td>"));
+  assert.ok(tables[1].includes("Not recorded"));
+  assert.equal(
+    (html.match(/<h4[^>]*>Climate indicators<\/h4>/g) ?? []).length,
+    1,
+  );
+  assert.equal((html.match(/aria-label="Export PDF"/g) ?? []).length, 2);
+});

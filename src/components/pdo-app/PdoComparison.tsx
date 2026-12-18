@@ -5,6 +5,7 @@ import {
   ArrowLeftRight,
   ChevronDown,
   Grape,
+  LocateFixed,
   MapPin,
   Sprout,
 } from "lucide-react";
@@ -30,6 +31,8 @@ export interface PdoComparisonSection {
   title: string;
   description?: string;
   icon?: ReactNode;
+  position?: "top";
+  layout?: "compact";
   rows: {
     id: string;
     label: string;
@@ -115,11 +118,13 @@ export function PdoComparison({
   additionalSections = [],
   onChange,
   columnHeaders,
+  onShowOnMap,
 }: {
   profiles: readonly [PdoProfileModel, PdoProfileModel];
   additionalSections?: readonly PdoComparisonSection[];
   onChange?: (side: PdoComparisonSide) => void;
   columnHeaders?: readonly [ReactNode, ReactNode];
+  onShowOnMap?: (side: PdoComparisonSide) => void;
 }) {
   const metric = (profile: PdoProfileModel, id: string) => {
     const item = profile.production.find((entry) => entry.id === id);
@@ -196,7 +201,7 @@ export function PdoComparison({
         },
       ],
     },
-    ...additionalSections,
+    ...additionalSections.filter((section) => section.position !== "top"),
     {
       id: "registration",
       title: "Registration & sources",
@@ -232,6 +237,55 @@ export function PdoComparison({
       ],
     },
   ];
+  const renderSection = (section: PdoComparisonSection) => (
+    <section key={section.id} className={profileStyles.section}>
+      <h4 className={profileStyles.sectionTitle}>
+        {section.icon}
+        {section.title}
+      </h4>
+      {section.description && (
+        <p className={profileStyles.missing}>{section.description}</p>
+      )}
+      {section.layout === "compact" ? (
+        <div className={styles.compactColumns}>
+          {profiles.map((profile, side) => (
+            <table key={side} className={styles.compactTable}>
+              <caption className="sr-only">
+                {section.title} · {profile.name}
+              </caption>
+              <tbody>
+                {section.rows.map((row) => {
+                  const value = row.values[side];
+                  return (
+                    <tr key={row.id}>
+                      <th scope="row">{row.label}</th>
+                      <td>
+                        {Array.isArray(value)
+                          ? value.join(", ")
+                          : (value ?? (
+                              <span className={profileStyles.missing}>
+                                {PDO_NOT_RECORDED}
+                              </span>
+                            ))}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          ))}
+        </div>
+      ) : (
+        section.rows.map((row) => (
+          <ComparisonRow
+            key={profiles[0].id + profiles[1].id + row.id}
+            row={row}
+            profiles={profiles}
+          />
+        ))
+      )}
+    </section>
+  );
   return (
     <article className={styles.comparison} aria-label="PDO comparison">
       {columnHeaders && (
@@ -253,6 +307,14 @@ export function PdoComparison({
               </PdoIconButton>
             )}
             <PdoPdfExport key={profile.id} profile={profile} />
+            {onShowOnMap && (
+              <PdoIconButton
+                label={`Zoom to ${profile.name}`}
+                onClick={() => onShowOnMap(side as PdoComparisonSide)}
+              >
+                <LocateFixed size={16} aria-hidden="true" />
+              </PdoIconButton>
+            )}
           </div>
         ))}
       </div>
@@ -262,35 +324,15 @@ export function PdoComparison({
             <div key={side}>
               <span className={styles.nameLabel}>Name:</span>
               <h3>{profile.name}</h3>
+              <p className={profileStyles.identifier}>{profile.id}</p>
             </div>
           ))}
         </div>
       </div>
-      <div className={styles.names}>
-        {profiles.map((profile, side) => (
-          <p key={side} className={profileStyles.identifier}>
-            {profile.id}
-          </p>
-        ))}
-      </div>
-      {sections.map((section) => (
-        <section key={section.id} className={profileStyles.section}>
-          <h4 className={profileStyles.sectionTitle}>
-            {section.icon}
-            {section.title}
-          </h4>
-          {section.description && (
-            <p className={profileStyles.missing}>{section.description}</p>
-          )}
-          {section.rows.map((row) => (
-            <ComparisonRow
-              key={profiles[0].id + profiles[1].id + row.id}
-              row={row}
-              profiles={profiles}
-            />
-          ))}
-        </section>
-      ))}
+      {additionalSections
+        .filter((section) => section.position === "top")
+        .map(renderSection)}
+      {sections.map(renderSection)}
     </article>
   );
 }

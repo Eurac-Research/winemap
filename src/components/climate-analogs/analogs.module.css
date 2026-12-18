@@ -38,28 +38,13 @@
   color: var(--foreground);
   cursor: pointer;
 }
+.button:hover:not(:disabled) {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
 .button:disabled {
   opacity: 0.5;
   cursor: default;
-}
-.results {
-  display: grid;
-  gap: 6px;
-  margin: 12px 0;
-  padding: 0;
-  list-style: none;
-}
-.result {
-  width: 100%;
-  text-align: left;
-  padding: 10px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  cursor: pointer;
-}
-.result[aria-pressed="true"] {
-  border-color: #2563eb;
-  background: color-mix(in srgb, #2563eb 10%, var(--surface));
 }
 .selection {
   display: grid;
@@ -83,7 +68,6 @@
   height: 100%;
   pointer-events: none;
 }
-.referenceMarker,
 .matchMarker {
   display: grid;
   place-items: center;
@@ -93,11 +77,6 @@
   border-radius: 50%;
   font-weight: 700;
   box-shadow: 0 1px 5px #0005;
-}
-.referenceMarker {
-  background: #f59e0b;
-  color: #172033;
-  border-radius: 5px;
 }
 .matchMarker {
   background: #dbeafe;
@@ -129,8 +108,13 @@
 }
 .workflow button:focus-visible,
 .selection button:focus-visible,
-.matchMarker:focus-visible,
-.result:focus-visible {
+.matchMarker:focus-visible {
   outline: 3px solid var(--accent);
   outline-offset: 3px;
+}
+
+.analogHeader {
+  border-left: 4px solid #2563eb;
+  padding-left: 10px;
+  font-size: 16px;
 }

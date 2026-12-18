@@ -245,7 +245,13 @@ export default function PdoExplorerPage() {
             Math.max(...bounds.map((b) => b[3])),
           ],
         ],
-        { padding: DEFAULT_PADDING, duration: 700, maxZoom: 12 },
+        {
+          padding: DEFAULT_PADDING,
+          duration: 900,
+          maxZoom: 12,
+          linear: false,
+          essential: false,
+        },
       );
     },
     [boundsById, pointFeatureByPdoId],

@@ -14,19 +14,19 @@ Baseline scenario and period come from metadata (currently Baseline, 1981–2010
 The metadata indicator hi maps to the climate value key huglin.
 
 Changing settings clears results until Reveal is selected. The reference remains
-pinned until explicitly changed. Selecting a result, numbered marker or polygon
+pinned until explicitly changed. Reveal opens the highest-ranked analog directly in comparison. Selecting a numbered marker or polygon
 updates the same selected ID; overlapping polygons offer a chooser. Previous and
 Next stop at the ends. All matches remain on the map during comparison.
 
 Arrows animate once per reference/settings combination during a page visit.
 Panning, resizing and changing the selected match preserve their DOM identity.
 Reduced-motion users see static arrows through the CSS media query; map fitting
-is instantaneous. Reopening the page starts a new visit.
+uses the native fly animation and respects reduced-motion preferences. Reopening the page starts a new visit.
 
 Run:
 node --experimental-strip-types --test scripts/test-climate-analogs.mjs scripts/test-pdo-comparison.mjs
 
 Manual checks: reference search/map selection, overlapping regions, reveal,
-polygon/marker/list selection, Previous/Next/dropdown synchronization, settings
-invalidation, baseline versus future indicators, exports, narrow layout, and
+polygon/marker selection, Previous/Next/dropdown synchronization, settings
+invalidation, compact baseline versus future indicators, exports, narrow layout, and
 reduced motion. Verify that cycling or panning does not replay the arrows.

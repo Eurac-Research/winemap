@@ -3,12 +3,13 @@ import {
   mapApplications,
   type MapApplication,
 } from "@/content/map-applications";
-import { Layers3, MapPinned, ThermometerSun  } from "lucide-react";
+import { Layers3, MapPinned, ThermometerSun, Route } from "lucide-react";
 
 const navigationIcons = {
   layers: Layers3,
   "map-pinned": MapPinned,
-  "thermometer-sun": ThermometerSun ,
+  "thermometer-sun": ThermometerSun,
+  "route": Route
 };
 
 type MapApplicationNavigationProps = {

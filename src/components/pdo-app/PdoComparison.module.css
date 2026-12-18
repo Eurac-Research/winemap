@@ -93,3 +93,38 @@
 .actions button {
   margin-bottom: 0;
 }
+
+.compactColumns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+.compactTable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+.compactTable th,
+.compactTable td {
+  padding: 6px 0;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+.compactTable th {
+  text-align: left;
+  font-weight: 500;
+  color: var(--text-muted);
+  padding-right: 8px;
+}
+.compactTable td {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+@container (max-width: 480px) {
+  .compactColumns {
+    gap: 10px;
+  }
+  .compactTable {
+    font-size: 11px;
+  }
+}
