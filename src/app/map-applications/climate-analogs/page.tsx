@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
 import { BASEMAPS } from "@/content/maps/basemaps";
 import { Eraser, ThermometerSun } from "lucide-react";
 import {
@@ -47,6 +47,13 @@ import { AnalogSettingsForm } from "@/components/climate-analogs/AnalogSettingsF
 
 export default function ClimateAnalogsPage() {
   const mapRef = useRef<MapRef>(null);
+  const cameraTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(
+    () => () => {
+      if (cameraTimeout.current !== null) clearTimeout(cameraTimeout.current);
+    },
+    [],
+  );
   const {
     pdoData,
     countryOptions,
@@ -107,6 +114,16 @@ export default function ClimateAnalogsPage() {
       : null;
   }
   function fitIds(pdoIds: string[]) {
+    if (cameraTimeout.current !== null) clearTimeout(cameraTimeout.current);
+    mapRef.current?.stop();
+    // Coalesce selection and resize requests. PdoMapLayout notifies the map
+    // 120 ms after its panels settle, so fit only after that notification.
+    cameraTimeout.current = setTimeout(() => {
+      cameraTimeout.current = null;
+      applyFitIds(pdoIds);
+    }, 200);
+  }
+  function applyFitIds(pdoIds: string[]) {
     const bounds = pdoIds.flatMap((id) => {
       const area = boundsById.get(id);
       const location = point(id);
@@ -142,6 +159,11 @@ export default function ClimateAnalogsPage() {
     fitIds(referenceId ? [referenceId, id] : [id]);
   }
   function clearReference() {
+    if (cameraTimeout.current !== null) {
+      clearTimeout(cameraTimeout.current);
+      cameraTimeout.current = null;
+    }
+    mapRef.current?.stop();
     setReferenceId(null);
     setRevealed(false);
     setSelectedId(null);
@@ -149,11 +171,11 @@ export default function ClimateAnalogsPage() {
     clearHover();
   }
   function chooseReference(id: string) {
+    setCandidates([]);
+    if (id === referenceId) return;
     setReferenceId(id);
     setSelectedId(null);
     setRevealed(false);
-    setCandidates([]);
-    fitIds([id]);
   }
   function changeSettings(next: AnalogSettings) {
     setSettings(next);
@@ -161,8 +183,8 @@ export default function ClimateAnalogsPage() {
     setSelectedId(null);
     setCandidates([]);
   }
-  function revealMatches() {
-    if (!referenceId) return;
+  const revealMatches = useEffectEvent(() => {
+    if (!referenceId || !data) return;
     const key = JSON.stringify([referenceId, settings]);
     setReveal({ key, animate: !played.current.has(key) });
     played.current.add(key);
@@ -170,7 +192,10 @@ export default function ClimateAnalogsPage() {
     setSelectedId(ranked[0]?.candidate_id ?? null);
     setCandidates([]);
     fitIds([referenceId, ...ranked.map((match) => match.candidate_id)]);
-  }
+  });
+  useEffect(() => {
+    revealMatches();
+  }, [referenceId, ranked, data]);
   const referencePoint = referenceId ? point(referenceId) : null;
   const matchPoints = matches.flatMap((match) => {
     const location = point(match.candidate_id);
@@ -260,44 +285,25 @@ export default function ClimateAnalogsPage() {
   const top = (
     <div className={styles.workflow}>
       <h1>Climate analogs</h1>
-      <p>Which PDOs today resemble this PDO’s future climate?</p>
+      <p>Which PDOs today resemble a selected PDO’s future climate?</p>
       <p>
-        Find wine regions with today’s climate closest to your PDO’s projected
-        future.
+        This tool helps to find wine regions which currently have a climate
+        similar to a selected PDO’s future climate. Select your desired settings
+        below, then click on a PDO in the map to get started!
       </p>
-      <h2>1. Select the reference PDO</h2>
-      {!reference ? (
-        <>
-          <PdoComparisonPicker
-            label="Search reference PDO"
-            options={pdoData.map((record) => ({
-              value: record.pdoid,
-              label: `${record.pdoname} · ${record.country} · ${record.pdoid}`,
-            }))}
-            onSelect={chooseReference}
-          />
-        </>
-      ) : (
-        <>
-          <div className={styles.pinned}>
-            <strong>Reference: {reference.pdoname}</strong>
-            <p>{reference.pdoid}</p>
-          </div>
-          <h2>2. Choose analysis settings</h2>
-          <AnalogSettingsForm
-            data={data}
-            settings={settings}
-            onChange={changeSettings}
-          />
-          <button
-            className={styles.button}
-            disabled={!data || !!error || revealed}
-            onClick={revealMatches}
-          >
-            3. Reveal analogs
-          </button>
-        </>
-      )}
+      <AnalogSettingsForm
+        data={data}
+        settings={settings}
+        onChange={changeSettings}
+      />
+      <PdoComparisonPicker
+        label="Search PDO"
+        options={pdoData.map((record) => ({
+          value: record.pdoid,
+          label: `${record.pdoname} · ${record.country} · ${record.pdoid}`,
+        }))}
+        onSelect={chooseReference}
+      />
       {(error || loadError) && <p role="alert">{error ?? loadError}</p>}
       {((!data && !error) || isLoadingData) && (
         <p role="status">Loading climate and PDO data…</p>
@@ -312,11 +318,7 @@ export default function ClimateAnalogsPage() {
           title="Overlapping PDOs"
           summary="Choose a region"
           items={pdoData.filter((record) => candidates.includes(record.pdoid))}
-          onSelect={(id) => {
-            if (referenceId) selectAnalogOnMap(id);
-            else chooseReference(id);
-            setCandidates([]);
-          }}
+          onSelect={chooseReference}
         />
       )}
       {revealed && matches.length === 0 && (
@@ -355,7 +357,7 @@ export default function ClimateAnalogsPage() {
   return (
     <>
       <PdoMapLayout
-        expandedSidebar={!!selectedProfile}
+        expandedSidebar={!!referenceId && ranked.length > 0}
         className="top-[calc(var(--top-nav-height)+3.5rem)] sm:left-14 sm:top-[var(--top-nav-height)]"
         sidebar={<PdoSidebarShell top={top} body={body} />}
         map={
@@ -390,30 +392,16 @@ export default function ClimateAnalogsPage() {
                       String(feature.properties?.pdoid ?? ""),
                     ),
                   ),
-                ].filter(
-                  (id) =>
-                    records.has(id) &&
-                    (!referenceId ||
-                      matches.some((match) => match.candidate_id === id)),
-                );
+                ].filter((id) => records.has(id));
                 if (clicked.length > 1) setCandidates(clicked);
                 else if (clicked.length === 1) {
-                  if (referenceId) selectAnalogOnMap(clicked[0]);
-                  else chooseReference(clicked[0]);
-                  setCandidates([]);
+                  chooseReference(clicked[0]);
                 }
               }}
             >
               <PdoLayers
                 areas={areas}
-                visibleIds={
-                  revealed
-                    ? [
-                        referenceId!,
-                        ...matches.map((match) => match.candidate_id),
-                      ]
-                    : null
-                }
+                visibleIds={null}
                 selectedId={referenceId}
                 secondarySelectedId={selectedId}
                 color={[
