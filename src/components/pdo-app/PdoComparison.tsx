@@ -114,10 +114,12 @@ export function PdoComparison({
   profiles,
   additionalSections = [],
   onChange,
+  columnHeaders,
 }: {
   profiles: readonly [PdoProfileModel, PdoProfileModel];
   additionalSections?: readonly PdoComparisonSection[];
   onChange?: (side: PdoComparisonSide) => void;
+  columnHeaders?: readonly [ReactNode, ReactNode];
 }) {
   const metric = (profile: PdoProfileModel, id: string) => {
     const item = profile.production.find((entry) => entry.id === id);
@@ -232,6 +234,13 @@ export function PdoComparison({
   ];
   return (
     <article className={styles.comparison} aria-label="PDO comparison">
+      {columnHeaders && (
+        <div className={styles.names}>
+          {columnHeaders.map((header, side) => (
+            <div key={side}>{header}</div>
+          ))}
+        </div>
+      )}
       <div className={styles.names}>
         {profiles.map((profile, side) => (
           <div key={side} className={styles.actions}>

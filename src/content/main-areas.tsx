@@ -83,8 +83,8 @@ export const mainAreas: MainArea[] = [
           "Through short films from pilot regions, you can discover how winegrowers, researchers and communities are working with their landscapes to address climate challenges while preserving local traditions.",
       },
       {
-        label: "Spatial Analogues ->",
-        href: "",
+        label: "Climate Analogs ->",
+        href: "/map-applications/climate-analogs",
         description:
           "This section includes an interactive tool to select and visualize spatial analogues for individual European wine regions.",
       },

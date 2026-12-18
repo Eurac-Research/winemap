@@ -1,0 +1,136 @@
+.workflow {
+  display: grid;
+  gap: 14px;
+  color: var(--foreground);
+}
+.workflow h1 {
+  font-size: 22px;
+  font-weight: 700;
+}
+.workflow p {
+  font-size: 13px;
+}
+.settings {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.settings label {
+  display: grid;
+  gap: 5px;
+  font-size: 13px;
+  flex: 1 1 130px;
+}
+.workflow select,
+.selection select {
+  width: 100%;
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--foreground);
+}
+.button {
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--foreground);
+  cursor: pointer;
+}
+.button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.results {
+  display: grid;
+  gap: 6px;
+  margin: 12px 0;
+  padding: 0;
+  list-style: none;
+}
+.result {
+  width: 100%;
+  text-align: left;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  cursor: pointer;
+}
+.result[aria-pressed="true"] {
+  border-color: #2563eb;
+  background: color-mix(in srgb, #2563eb 10%, var(--surface));
+}
+.selection {
+  display: grid;
+  gap: 8px;
+  font-size: 13px;
+}
+.cycle {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+}
+.pinned {
+  border-left: 4px solid #f59e0b;
+  padding-left: 10px;
+}
+.connections {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.referenceMarker,
+.matchMarker {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 2px solid white;
+  border-radius: 50%;
+  font-weight: 700;
+  box-shadow: 0 1px 5px #0005;
+}
+.referenceMarker {
+  background: #f59e0b;
+  color: #172033;
+  border-radius: 5px;
+}
+.matchMarker {
+  background: #dbeafe;
+  color: #1e40af;
+  cursor: pointer;
+}
+.matchMarker[data-selected="true"] {
+  background: #2563eb;
+  color: white;
+  outline: 3px solid #93c5fd;
+}
+.reveal {
+  stroke-dasharray: 1;
+  animation: connect 850ms ease-out backwards;
+}
+@keyframes connect {
+  from {
+    stroke-dashoffset: 1;
+    opacity: 0;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    animation: none;
+  }
+}
+.workflow button:focus-visible,
+.selection button:focus-visible,
+.matchMarker:focus-visible,
+.result:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}

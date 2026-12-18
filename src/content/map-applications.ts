@@ -209,10 +209,11 @@ export const mapApplications: MapApplication[] = [
     ctaLabel: "Go to Map",
   },
   {
-    title: "Spatial Analogues Tool",
+    title: "Climate Analogs",
+    navigationIcon: "thermometer-sun",
     description:
-      "Explore how climatic conditions move in space under different climate scenarios.",
-    href: "",
+      "Find PDOs whose present-day climate resembles your reference PDO’s future climate.",
+    href: "/map-applications/climate-analogs",
     backgroundImage: "/images/map_applications/vulnerability_explorer.png",
     backgroundAlt:
       "Sunlit vineyard rows used as a background for the Spatial Analogues Tool.",
